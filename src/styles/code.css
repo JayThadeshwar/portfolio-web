@@ -1,0 +1,35 @@
+/* Code blocks: Shiki "css-variables" theme mapped to design tokens (restrained palette). */
+
+:root {
+  --astro-code-foreground: var(--color-ink);
+  --astro-code-background: var(--color-bg-raised);
+  --astro-code-token-keyword: var(--color-signal);
+  --astro-code-token-constant: var(--color-ink);
+  --astro-code-token-function: var(--color-ink);
+  --astro-code-token-parameter: var(--color-ink-2);
+  --astro-code-token-string: var(--color-ink-2);
+  --astro-code-token-string-expression: var(--color-ink-2);
+  --astro-code-token-punctuation: var(--color-ink-3);
+  --astro-code-token-comment: var(--color-ink-3);
+  --astro-code-token-link: var(--color-signal);
+}
+
+pre.astro-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: 1.6;
+  padding: var(--space-5);
+  border: var(--border-hair);
+  border-radius: var(--radius-1);
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+pre.astro-code code {
+  font-family: inherit;
+}
+
+pre.astro-code:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

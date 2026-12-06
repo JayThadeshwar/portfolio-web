@@ -1,46 +1,66 @@
 ---
-import { milestones, timelineStart } from '@/data/timeline';
+import { laneNames, milestones, timelineStart } from '@/data/timeline';
 
-const end = Math.max(new Date().getFullYear(), ...milestones.map((m) => m.year));
+// Positions are by month. The tape runs from January of the start year to the build date.
+const toYears = (date: string) => {
+  const [y, m] = date.split('-').map(Number);
+  return y + (m - 1) / 12;
+};
+const today = new Date();
+const items = [...milestones].sort((a, b) => toYears(a.date) - toYears(b.date));
+const end = Math.max(
+  today.getUTCFullYear() + today.getUTCMonth() / 12,
+  ...items.map((m) => toYears(m.date) + 0.25),
+);
 const span = end - timelineStart;
-const years = Array.from({ length: span + 1 }, (_, i) => timelineStart + i);
-const pos = (year: number) => `${((year - timelineStart) / span) * 100}%`;
-const latest = milestones[milestones.length - 1];
+const frac = (years: number) => (years - timelineStart) / span;
+const pos = (years: number) => `${(frac(years) * 100).toFixed(3)}%`;
+const ticks = Array.from({ length: Math.floor(end) - timelineStart + 1 }, (_, i) => timelineStart + i);
+const latest = items[items.length - 1];
+const yearOf = (date: string) => date.slice(0, 4);
 ---
 
 <div class="tape no-print" data-tape>
   <h2 class="visually-hidden">Timeline</h2>
-  <div class="track" aria-hidden="true">
-    {years.map((y) => <span class="tick" style={`--x: ${pos(y)}`} />)}
-    <span class="now" style={`--x: ${pos(end)}`}></span>
+  <div class="board">
+    <div class="track" aria-hidden="true">
+      {ticks.map((y) => <span class="tick" style={`--x: ${pos(y)}`} />)}
+    </div>
+    <ol class="milestones" role="list">
+      {
+        items.map((m) => (
+          <li
+            class:list={[
+              'milestone',
+              `lane-${m.lane}`,
+              { 'is-active': m === latest, 'align-end': frac(toYears(m.date)) > 0.85 },
+            ]}
+            style={`--x: ${pos(toYears(m.date))}`}
+            data-milestone
+            data-detail={`${yearOf(m.date)} · ${m.detail}`}
+          >
+            <span class="year figures">{yearOf(m.date)}</span>
+            <span class="name">
+              {m.label}
+              <span class="lane">{laneNames[m.lane]}</span>
+            </span>
+            <span class="detail">{m.detail}</span>
+          </li>
+        ))
+      }
+    </ol>
   </div>
-  <ol class="milestones" role="list">
-    {
-      milestones.map((m) => (
-        <li
-          class:list={['milestone', { 'is-latest': m === latest, 'is-active': m === latest }]}
-          style={`--x: ${pos(m.year)}`}
-          data-milestone
-          data-detail={`${m.year} · ${m.detail}`}
-        >
-          <span class="year figures">{m.year}</span>
-          <span class="name">{m.label}</span>
-          <span class="detail">{m.detail}</span>
-        </li>
-      ))
-    }
-  </ol>
   {/* Wide screens: one always-visible caption shows the active milestone (latest by default). */}
-  <p class="caption" aria-hidden="true" data-tape-caption>{latest.year} · {latest.detail}</p>
+  <p class="caption" aria-hidden="true" data-tape-caption>{yearOf(latest.date)} · {latest.detail}</p>
 </div>
 
 <script>
   // Wide screens: hovering, focusing or tapping a milestone shows its detail in the caption.
-  // Arrow keys move between milestones (roving focus); Home/End jump to the ends.
+  // Arrow keys move between milestones in date order (roving focus); Home/End jump to the ends.
   document.querySelectorAll<HTMLElement>('[data-tape]').forEach((tape) => {
     const items = Array.from(tape.querySelectorAll<HTMLElement>('[data-milestone]'));
     const caption = tape.querySelector<HTMLElement>('[data-tape-caption]');
-    const wide = window.matchMedia('(min-width: 56.25em)');
+    const wide = window.matchMedia('(min-width: 68.75em)');
 
     const activate = (item: HTMLElement) => {
       items.forEach((el) => el.classList.toggle('is-active', el === item));
@@ -85,24 +105,18 @@ const latest = milestones[milestones.length - 1];
 <style>
   .tape {
     margin-top: var(--space-8);
-    --m1: var(--c-blue);
-    --m2: var(--c-lime);
-    --m3: var(--c-coral);
-    --m4: var(--c-amber);
   }
 
-  /* Milestone markers cycle through the project colours. */
-  .milestone:nth-child(4n + 1) { --mc: var(--m1); }
-  .milestone:nth-child(4n + 2) { --mc: var(--m2); }
-  .milestone:nth-child(4n + 3) { --mc: var(--m3); }
-  .milestone:nth-child(4n + 4) { --mc: var(--m4); }
+  /* Lane colours: study dots coral, work dots blue. */
+  .lane-study { --mc: var(--c-coral); }
+  .lane-work { --mc: var(--c-blue); }
 
   .track,
   .caption {
     display: none;
   }
 
-  /* Small screens: vertical list, details always visible. */
+  /* Small screens: one vertical list in date order, with a lane tag on each row. */
   .milestones {
     display: grid;
     gap: var(--space-3);
@@ -139,24 +153,47 @@ const latest = milestones[milestones.length - 1];
     font-weight: 500;
   }
 
+  .lane {
+    display: inline-block;
+    margin-left: var(--space-2);
+    padding: 0.05rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-chip);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    vertical-align: 0.1em;
+  }
+
   .detail {
     grid-column: 2;
     color: var(--color-ink-2);
   }
 
-  /* Wide screens: horizontal tape with ticks; the caption line carries the active detail. */
-  @media (min-width: 56.25em) {
-    .tape {
-      padding-top: var(--space-5);
+  /*
+   * Wide screens: a horizontal tape with two lanes. Study labels sit above the line,
+   * work labels below it; each dot sits on the line at its month.
+   */
+  @media (min-width: 68.75em) {
+    .board {
+      --label-h: 3.6rem;
+      position: relative;
+      height: calc(2 * var(--label-h) + 2px);
+      margin-inline: var(--space-2);
     }
 
     .track {
       display: block;
-      position: relative;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--label-h);
       height: 2px;
       border-radius: 2px;
       background: linear-gradient(90deg, var(--color-rule), var(--color-rule-strong));
-      margin-inline: var(--space-2);
     }
 
     .tick {
@@ -169,26 +206,19 @@ const latest = milestones[milestones.length - 1];
       background: var(--color-rule-strong);
     }
 
-    .now {
-      display: none;
-    }
-
     .milestones {
-      position: relative;
+      position: absolute;
+      inset: 0;
       display: block;
-      height: 3.25rem;
       border-left: 0;
       padding-left: 0;
-      margin-inline: var(--space-2);
     }
 
     .milestone {
       position: absolute;
       left: var(--x);
-      top: 0;
-      display: block;
-      padding-top: var(--space-3);
-      transform: translateX(-1px);
+      display: flex;
+      flex-direction: column;
       white-space: nowrap;
       outline-offset: 4px;
       cursor: default;
@@ -196,27 +226,43 @@ const latest = milestones[milestones.length - 1];
 
     .milestone::before {
       left: -5px;
-      top: -6px;
       width: 11px;
       height: 11px;
-      border-radius: 50%;
-      background: var(--mc);
       box-shadow: 0 0 0 4px var(--color-bg);
     }
 
-    .milestone.is-latest {
+    /* Study: label above the line, year nearest the line. */
+    .lane-study {
+      bottom: calc(var(--label-h) + 2px);
+      flex-direction: column-reverse;
+      padding-bottom: var(--space-4);
+    }
+
+    .lane-study::before {
+      top: auto;
+      bottom: -6.5px;
+    }
+
+    /* Work: label below the line. */
+    .lane-work {
+      top: calc(var(--label-h) + 2px);
+      padding-top: var(--space-4);
+    }
+
+    .lane-work::before {
+      top: -6.5px;
+    }
+
+    /* Near the right end, labels extend leftwards from the dot. */
+    .milestone.align-end {
       transform: translateX(-100%);
+      align-items: flex-end;
       text-align: right;
     }
 
-    .milestone.is-latest::before {
+    .milestone.align-end::before {
       left: auto;
       right: -5px;
-    }
-
-    .year,
-    .name {
-      display: block;
     }
 
     .year {
@@ -232,11 +278,8 @@ const latest = milestones[milestones.length - 1];
       color: var(--color-accent);
     }
 
-    .milestone {
-      padding-top: var(--space-4);
-    }
-
-    /* Details stay in the accessibility tree; the caption shows them visually. */
+    /* Lane tags, details stay in the accessibility tree; lanes and the caption show them visually. */
+    .lane,
     .detail {
       position: absolute;
       width: 1px;
@@ -257,6 +300,4 @@ const latest = milestones[milestones.length - 1];
       color: var(--color-ink);
     }
   }
-
-
 </style>

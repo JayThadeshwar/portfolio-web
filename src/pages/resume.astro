@@ -182,7 +182,7 @@ const projects = (await getProjects()).filter((p) => p.data.featured || p.data.a
     min-height: 44px;
     padding: var(--space-3) var(--space-5);
     background: var(--color-ink);
-    color: var(--color-on-ink);
+    color: var(--color-bg);
     font-weight: 500;
     text-decoration: none;
     border: 1px solid var(--color-ink);
@@ -195,7 +195,7 @@ const projects = (await getProjects()).filter((p) => p.data.featured || p.data.a
   }
 
   .button--secondary:hover {
-    border-color: var(--color-signal);
+    border-color: var(--color-accent);
   }
 
   .button--js {
@@ -240,7 +240,7 @@ const projects = (await getProjects()).filter((p) => p.data.featured || p.data.a
   }
 
   .entry h3 a:hover {
-    color: var(--color-signal);
+    color: var(--color-accent);
   }
 
   .role-inline {

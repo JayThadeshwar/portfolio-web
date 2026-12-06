@@ -26,10 +26,10 @@ export const current: Experience = {
     { title: 'Data Engineering Intern', period: 'Jan – Jun 2023' },
   ],
   summary:
-    'AlphaGrep is a proprietary trading firm. Reference data tells its trading software how to identify and interpret every financial instrument, so a single wrong entry can mean a rejected order or a wrong risk figure. I build and run the Prefect workflows that produce it, across 40+ global exchanges.',
+    'AlphaGrep is a proprietary trading firm, and reference data is the quiet layer that tells its trading software what every instrument is. Get one entry wrong and an order gets rejected or a risk number lies. I architect and run the Prefect workflows that keep that layer right, across 40+ global exchanges.',
   ownership: [
-    'Intraday reference data publishers for crypto exchanges',
-    'The Refinitiv Elektron multi-exchange instrument catalogue',
+    'The publishers that put new crypto listings in front of trading within the day',
+    'Our Refinitiv Elektron catalogue: about 90,000 instruments across 97 exchange codes',
     'The firm-wide mapping of exchange trading calendars',
   ],
   stack: ['Python', 'Prefect', 'PostgreSQL', 'ClickHouse', 'SQLAlchemy', 'Docker', 'Protobuf', 'WebSocket'],
@@ -51,7 +51,7 @@ export const earlier: EarlierRole[] = [
     period: 'Nov 2021 – May 2022',
     years: '2021–22',
     description:
-      'Built a health and fitness app in Flutter: nutrition, period, workout, step and heart-rate trackers. Delivered a month ahead of the deadline.',
+      'Built a health and fitness app in Flutter, with trackers for nutrition, periods, workouts, steps and heart rate. We shipped it a month ahead of the deadline.',
   },
   {
     org: 'C-DAC Mumbai',
@@ -59,7 +59,7 @@ export const earlier: EarlierRole[] = [
     period: 'May – Sep 2021',
     years: '2021',
     description:
-      'Lead developer in a team of three on a virtual science experiment for Class 9 students, guided by C-DAC Mumbai’s Executive Director.',
+      'As lead developer in a team of three, I built a virtual science experiment for Class 9 students, with C-DAC Mumbai’s Executive Director as our guide.',
     href: '/projects/cdac-virtual-lab/',
   },
   {
@@ -68,7 +68,7 @@ export const earlier: EarlierRole[] = [
     period: 'Jun – Aug 2020',
     years: '2020',
     description:
-      'Flutter apps for clients, including two learning apps published on Google Play, with a Branch.io referral system.',
+      'Built Flutter apps for clients, including two learning apps that went live on Google Play, plus a referral system with Branch.io.',
   },
   {
     org: 'IV Consultancy Services',
@@ -76,7 +76,7 @@ export const earlier: EarlierRole[] = [
     period: 'Dec 2019 – Sep 2020',
     years: '2019–20',
     description:
-      'Designed the database and wrote the entire Java and Spring Boot backend of a CRM for field sales teams, integrated with our Flutter app.',
+      'My diploma capstone: I designed the database and wrote the entire Java and Spring Boot backend of a CRM for field sales teams, wired up to our Flutter app.',
     href: '/projects/ivcrm/',
   },
   {
@@ -85,7 +85,7 @@ export const earlier: EarlierRole[] = [
     period: 'May – Jun 2019',
     years: '2019',
     description:
-      'Built a support-ticket automation system that brings requests into one dashboard, integrated with the OpenProject API.',
+      'My first internship: a support-ticket automation system that pulls requests into one dashboard, connected to the OpenProject API.',
   },
 ];
 

@@ -29,9 +29,9 @@ src/
   data/             Short structured content (site, timeline, range, experience, about, archive)
   components/
     global/         Header, footer, theme toggle, SEO head
-    home/           Annotated hero, timeline tape, range index
-    case-study/     Decision, Figure, Metric, BeforeAfter, Sidenote, TOC, meta
-    lists/          Featured cards, project rows, post list, topic filter
+    home/           Hero, timeline tape, range index
+    case-study/     Why, PullQuote, Callout, Figure, Metric, BeforeAfter
+    lists/          Project cards, project rows, post list, topic filter
     ui/             Shared small pieces (section header, portrait, copy button)
   layouts/          Base, index, case study and post layouts
   pages/            Routes
@@ -41,7 +41,7 @@ public/             Static files (favicons, Open Graph image, CNAME)
 docs/CONTENT.md     How to write content, and the factual rules for it
 ```
 
-Design decisions come from the approved design specification (Direction A, "Ledger"): dark by default with a light theme, Newsreader / Inter / JetBrains Mono, one accent colour, WCAG 2.2 AA.
+Design: Direction A, "Night Market": dark by default with a light theme, Bricolage Grotesque / Inter / JetBrains Mono, one colour per project (blue, lime, coral, amber, violet, teal), WCAG 2.2 AA.
 
 ## Adding content
 

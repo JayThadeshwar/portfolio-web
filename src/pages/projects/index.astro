@@ -1,6 +1,7 @@
 ---
 import IndexLayout from '@/layouts/IndexLayout.astro';
-import FeaturedCaseCard from '@/components/lists/FeaturedCaseCard.astro';
+import CardGrid from '@/components/lists/CardGrid.astro';
+import ProjectCard from '@/components/lists/ProjectCard.astro';
 import ProjectRow from '@/components/lists/ProjectRow.astro';
 import RangeIndex from '@/components/home/RangeIndex.astro';
 import { archive } from '@/data/archive';
@@ -13,11 +14,19 @@ const projects = await getProjects();
   title="Projects"
   description="College, hackathon and client projects by Jay Thadeshwar: MESA (Smart India Hackathon 2022 winner), explainable resume screening, image captioning, a virtual chemistry lab and a field sales CRM."
   heading="Projects"
-  intro="College, hackathon, research-lab and client projects, 2019–2023."
+  intro="Hackathons, college, a government research lab and client work: the projects that taught me the most, 2019 to 2023."
 >
   <section aria-labelledby="case-title" class="block">
     <h2 class="label section-label" id="case-title">Case studies</h2>
-    {projects.map((entry) => <FeaturedCaseCard entry={entry} />)}
+    <CardGrid columns={2}>
+      {
+        projects.map((entry) => (
+          <li>
+            <ProjectCard entry={entry} />
+          </li>
+        ))
+      }
+    </CardGrid>
   </section>
 
   <section aria-labelledby="archive-title" class="block">
@@ -40,6 +49,6 @@ const projects = await getProjects();
 
   .section-label {
     color: var(--color-ink-2);
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
   }
 </style>

@@ -3,15 +3,15 @@
 :root {
   --astro-code-foreground: var(--color-ink);
   --astro-code-background: var(--color-bg-raised);
-  --astro-code-token-keyword: var(--color-signal);
+  --astro-code-token-keyword: var(--c-coral);
   --astro-code-token-constant: var(--color-ink);
-  --astro-code-token-function: var(--color-ink);
+  --astro-code-token-function: var(--c-blue);
   --astro-code-token-parameter: var(--color-ink-2);
-  --astro-code-token-string: var(--color-ink-2);
+  --astro-code-token-string: var(--c-teal);
   --astro-code-token-string-expression: var(--color-ink-2);
   --astro-code-token-punctuation: var(--color-ink-3);
   --astro-code-token-comment: var(--color-ink-3);
-  --astro-code-token-link: var(--color-signal);
+  --astro-code-token-link: var(--c-blue);
 }
 
 pre.astro-code {
@@ -20,7 +20,7 @@ pre.astro-code {
   line-height: 1.6;
   padding: var(--space-5);
   border: var(--border-hair);
-  border-radius: var(--radius-1);
+  border-radius: var(--radius-md);
   overflow-x: auto;
   tab-size: 2;
 }
@@ -32,4 +32,12 @@ pre.astro-code code {
 pre.astro-code:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+/* Light theme: darker token colours so code stays readable on white. */
+:root[data-theme='light'] {
+  --astro-code-token-keyword: #b42318;
+  --astro-code-token-function: #2f45c7;
+  --astro-code-token-string: #0f6b5c;
+  --astro-code-token-link: #2f45c7;
 }

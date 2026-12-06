@@ -1,6 +1,7 @@
 ---
 import IndexLayout from '@/layouts/IndexLayout.astro';
-import FeaturedCaseCard from '@/components/lists/FeaturedCaseCard.astro';
+import CardGrid from '@/components/lists/CardGrid.astro';
+import ProjectCard from '@/components/lists/ProjectCard.astro';
 import { current, earlier } from '@/data/experience';
 import { getWork } from '@/lib/content';
 
@@ -11,7 +12,7 @@ const work = await getWork();
   title="Work"
   description="Jay Thadeshwar’s work: reference data systems at AlphaGrep Securities, and earlier roles building software for education, health and field sales."
   heading="Work"
-  intro="Reference data for a proprietary trading firm since 2023, after five earlier roles across apps, labs and client software."
+  intro="Keeping a trading firm’s reference data right since 2023, after five earlier roles building apps, labs and client software."
 >
   <section aria-labelledby="current-title" class="block">
     <h2 class="label" id="current-title">{current.org} · {current.location}</h2>
@@ -29,7 +30,7 @@ const work = await getWork();
     {
       current.ownership && (
         <>
-          <h3 class="label sub">What I own today</h3>
+          <h3 class="sub">What I look after today</h3>
           <ul class="ownership">
             {current.ownership.map((o) => (
               <li>{o}</li>
@@ -45,9 +46,13 @@ const work = await getWork();
     work.length > 0 && (
       <section aria-labelledby="cases-title" class="block">
         <h2 class="label section-label" id="cases-title">Case studies</h2>
-        {work.map((entry) => (
-          <FeaturedCaseCard entry={entry} />
-        ))}
+        <CardGrid columns={2}>
+          {work.map((entry) => (
+            <li>
+              <ProjectCard entry={entry} />
+            </li>
+          ))}
+        </CardGrid>
       </section>
     )
   }
@@ -80,7 +85,7 @@ const work = await getWork();
 
   .section-label {
     color: var(--color-ink-2);
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
   }
 
   .roles {
@@ -112,6 +117,7 @@ const work = await getWork();
 
   .sub {
     margin-top: var(--space-6);
+    font-size: var(--text-lg);
   }
 
   .ownership {
@@ -123,7 +129,7 @@ const work = await getWork();
   }
 
   .ownership li::marker {
-    color: var(--color-signal);
+    color: var(--color-accent);
   }
 
   .stack {

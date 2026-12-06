@@ -2,21 +2,24 @@
 import BaseLayout from './BaseLayout.astro';
 import type { Props as BaseProps } from './BaseLayout.astro';
 
-/** Index pages: title rail on the left (3 cols), list on the right (9 cols); stacked on small screens. */
+/** Index pages: big title band, then full-width content. */
 export interface Props extends BaseProps {
   heading: string;
   intro?: string;
+  /** Emoji or short tag shown before the title. */
+  kicker?: string;
 }
-const { heading, intro, ...base } = Astro.props;
+const { heading, intro, kicker, ...base } = Astro.props;
 ---
 
 <BaseLayout {...base}>
   <div class="container index-page">
-    <div class="rail">
+    <header class="band">
+      {kicker && <p class="kicker">{kicker}</p>}
       <h1 class="page-title">{heading}</h1>
-      {intro && <p class="rail-intro">{intro}</p>}
+      {intro && <p class="lede">{intro}</p>}
       <slot name="rail" />
-    </div>
+    </header>
     <div class="list">
       <slot />
     </div>
@@ -25,37 +28,22 @@ const { heading, intro, ...base } = Astro.props;
 
 <style>
   .index-page {
-    display: grid;
-    gap: var(--space-7) var(--gutter);
-    padding-top: clamp(var(--space-7), 7vw, var(--space-9));
+    padding-top: clamp(var(--space-6), 6vw, var(--space-9));
   }
 
-  @media (min-width: 56.25em) {
-    .index-page {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-    }
-
-    .rail {
-      grid-column: 1 / span 3;
-    }
-
-    .list {
-      grid-column: 5 / span 8;
-    }
-
-    .rail {
-      position: sticky;
-      top: calc(var(--header-height) + var(--space-5));
-      align-self: start;
-    }
+  .band {
+    padding-bottom: var(--space-7);
   }
 
-  .rail-intro {
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    margin-bottom: var(--space-3);
+  }
+
+  .lede {
     margin-top: var(--space-4);
-    font-family: var(--font-text);
-    font-size: var(--text-lg);
-    line-height: 1.5;
-    color: var(--color-ink-2);
-    max-width: 34ch;
   }
 </style>

@@ -34,14 +34,11 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Newsreader',
-      cssVariable: '--font-newsreader',
-      fallbacks: ['Iowan Old Style', 'Georgia', 'serif'],
+      name: 'Bricolage Grotesque',
+      cssVariable: '--font-bricolage',
+      fallbacks: ['Inter', 'system-ui', 'sans-serif'],
       options: {
-        variants: [
-          font('newsreader-latin-opsz-normal.woff2', '200 800'),
-          font('newsreader-latin-opsz-italic.woff2', '200 800', 'italic'),
-        ],
+        variants: [font('bricolage-grotesque-latin-opsz-normal.woff2', '200 800')],
       },
     },
     {

@@ -1,166 +1,131 @@
 ---
 import { rangeItems } from '@/data/range';
 
-/** "Solutions across industries" as an index table (design-spec §5.3 RangeIndex). */
+/** "Solutions across industries": a colourful index, one project colour per row. */
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
-<div class="range" data-reveal>
-  <table role="table">
-    <caption class="visually-hidden">Work by domain</caption>
-    <thead role="rowgroup">
-      <tr role="row">
-        <th scope="col" role="columnheader">Domain</th>
-        <th scope="col" role="columnheader">Work</th>
-        <th scope="col" role="columnheader" class="year-col">Year</th>
-      </tr>
-    </thead>
-    <tbody role="rowgroup">
-      {
-        rangeItems.map((item) => (
-          <tr role="row">
-            <td role="cell" class="domain label">{item.domain}</td>
-            <td role="cell" class="work">
-              {item.href ? (
-                <a
-                  class="title"
-                  href={item.href}
-                  rel={isExternal(item.href) ? 'noopener' : undefined}
-                >
-                  {item.title}
-                  <span class="arrow" aria-hidden="true">
-                    {isExternal(item.href) ? '↗' : '→'}
-                  </span>
-                </a>
-              ) : (
-                <span class="title">{item.title}</span>
-              )}
-              <span class="desc">{item.description}</span>
-            </td>
-            <td role="cell" class="year label figures">{item.years}</td>
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
-</div>
+<ul class="range" role="list" data-reveal>
+  {
+    rangeItems.map((item) => (
+      <li class="row" data-color={item.color}>
+        <span class="domain">{item.domain}</span>
+        <div class="work">
+          {item.href ? (
+            <a class="title" href={item.href} rel={isExternal(item.href) ? 'noopener' : undefined}>
+              {item.title}
+              <span class="arrow" aria-hidden="true">
+                {isExternal(item.href) ? '↗' : '→'}
+              </span>
+            </a>
+          ) : (
+            <span class="title">{item.title}</span>
+          )}
+          <span class="desc">{item.description}</span>
+        </div>
+        <span class="years label figures">{item.years}</span>
+      </li>
+    ))
+  }
+</ul>
 
 <style>
   .range {
-    overflow-x: auto;
+    display: grid;
+    gap: var(--space-2);
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
+  .row {
+    position: relative;
+    display: grid;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-raised);
+    transition:
+      transform var(--dur-quick) var(--ease-standard),
+      background-color var(--dur-quick) var(--ease-standard);
   }
 
-  th {
-    text-align: left;
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: var(--color-ink-3);
-    padding: 0 var(--space-4) var(--space-2) 0;
-    border-bottom: var(--border-ui);
+  @media (min-width: 37.5em) {
+    .row {
+      grid-template-columns: 11rem 1fr auto;
+      align-items: center;
+    }
   }
 
-  td {
-    padding: var(--space-4) var(--space-4) var(--space-4) 0;
-    border-bottom: var(--border-hair);
-    vertical-align: baseline;
-  }
-
-  .year-col,
-  .year {
-    text-align: right;
-    padding-right: 0;
-    white-space: nowrap;
+  .row:hover {
+    transform: translateX(4px);
   }
 
   .domain {
-    width: 11rem;
+    justify-self: start;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-full);
+    background: var(--pc);
+    color: var(--color-on-fill);
     white-space: nowrap;
-    transition: color var(--dur-quick) var(--ease-standard);
-  }
-
-  tr:hover .domain {
-    color: var(--color-signal);
   }
 
   .title {
-    display: inline-block;
     font-family: var(--font-display);
     font-size: var(--text-xl);
-    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-ink);
     text-decoration: none;
   }
 
-  a.title:hover {
-    color: var(--color-signal);
+  a.title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  a.title:focus-visible {
+    outline: none;
+  }
+
+  .row:has(a.title:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
   }
 
   .arrow {
     display: inline-block;
     margin-left: 0.3em;
     font-family: var(--font-ui);
-    font-size: 0.75em;
-    color: var(--color-ink-3);
+    font-size: 0.8em;
+    color: var(--pc-ink);
     transition: transform var(--dur-quick) var(--ease-standard);
   }
 
-  a.title:hover .arrow {
+  .row:hover .arrow {
     transform: translateX(3px);
-    color: var(--color-signal);
   }
 
   .desc {
     display: block;
-    margin-top: var(--space-1);
-    font-size: var(--text-ui);
+    margin-top: 0.2rem;
     color: var(--color-ink-2);
     max-width: 60ch;
   }
 
-  /* Small screens: stack each row (domain above work), keep it a table for assistive tech. */
+  .years {
+    color: var(--color-ink-3);
+  }
+
   @media (max-width: 37.49em) {
-    thead {
+    .years {
       position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    tr {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      padding-block: var(--space-4);
-      border-bottom: var(--border-hair);
-    }
-
-    td {
-      display: block;
-      padding: 0;
-      border: 0;
-    }
-
-    .domain {
-      grid-column: 1;
-      grid-row: 1;
-      width: auto;
-    }
-
-    .year {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    .work {
-      grid-column: 1 / -1;
-      margin-top: var(--space-2);
+      top: var(--space-4);
+      right: var(--space-5);
     }
   }
 </style>

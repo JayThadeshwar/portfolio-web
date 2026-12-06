@@ -1,14 +1,17 @@
 ---
-title: A resume screener that explains its decisions
+title: "A resume screener that explains itself"
+seoTitle: "Explainable resume screening with SHAP"
 code: P2
 summary: >-
-  Rejected applicants rarely learn why. For my final-year capstone, my team built a resume screening system that classifies and ranks resumes, then explains each decision. I built the ML pipeline and the backend, and made the explanations fast and readable by explaining resumes by section, not by word.
+  Rejected applicants rarely learn why. For our final-year capstone, my team of three built a resume screener that ranks candidates and explains each decision. I built the ML pipeline and backend, and made the explanations fast and readable by explaining resumes by section, not by word.
 contextLabel: DJSCE capstone · 2022–23
 context: DJSCE, B.Tech final-year capstone
 period: Aug 2022 – May 2023
 role: Built the machine learning pipeline and the Django backend
 team: Team of three
 stack: [Python, scikit-learn, SHAP, Django REST Framework, React, MySQL]
+color: coral
+highlight: { value: "~10 sections, not 1,500 words" }
 metrics:
   - { value: "~10 vs 1,500", label: features per explanation (sections vs words) }
   - { value: "25", label: job categories }
@@ -19,54 +22,54 @@ teamProgramme: false
 draft: false
 ---
 
-## Context
+## The rejection that says nothing
 
-If you've ever applied for a job and heard nothing back, or got a one-line rejection, you know the feeling. Automated screening makes it worse: a model sorts the pile, and nobody, not even the recruiter, can say exactly why one resume made the cut and another didn't.
+If you've ever applied for a job and heard nothing back, or got a one-line rejection, you know the feeling. Automated screening makes it worse. A model sorts the pile, and nobody, not even the recruiter, can say exactly why one resume made the cut and another didn't.
 
-Our final-year capstone set out to change that. We built a recruitment platform with two sides. Candidates upload a resume, apply for jobs and, if they're turned down, see why and what to improve. Recruiters post jobs, filter candidates, and see which parts of each resume drove the ranking.
+For our final-year capstone at DJSCE, two teammates and I set out to build a screener that could answer that question. Candidates would upload a resume, apply for jobs and, if they were turned down, see why and what to improve. Recruiters would post jobs, filter candidates and see which parts of each resume drove the ranking.
 
-The design drew on a study of what rejected applicants actually want to know: how their profile would need to change, the main factors the employer used, and what successful applicants looked like. So the explanation had to speak to a candidate, not just to a data scientist.
+We built on a study of what rejected applicants actually want to know: how their profile would need to change, the main factors the employer used, and what successful applicants looked like. That set the bar. The explanation had to make sense to a candidate, not just to a data scientist.
 
-## My role
+## Who built what
 
-We were a team of three. I built the machine learning pipeline and the entire Django REST backend, all twelve endpoints, and contributed to the React front end. My two teammates built most of the front end: the candidate and recruiter interfaces.
+I built the machine learning pipeline and the whole Django REST backend, all twelve endpoints, and helped out on the React front end. My two teammates built most of the front end: the candidate and recruiter interfaces.
 
-## Constraints
+## Sorting the pile was the easy part
 
-- **The explainer had to fit any model.** Companies already have their own screening models, and the explanation layer was meant to sit on top of whatever they used.
-- **Explanations had to be quick** to generate for each resume, inside a web application.
-- **Readers aren't experts.** A candidate needs to understand the explanation without knowing what a feature vector is.
+The pipeline itself is fairly classic. Each resume is cleaned and turned into a TF-IDF vector, which weights every word by how distinctive it is to that document. A K-nearest-neighbours classifier, trained on a public dataset of labelled resumes, sorts it into one of 25 job categories. Cosine similarity then ranks candidates against the job description.
 
-## Decisions
+That got us a ranking. It didn't get us a reason.
 
-<Decision n={1} total={3} decision="Use SHAP’s model-agnostic KernelExplainer for the explanation layer, after also trying LIME and dalex." alternative="An explanation method tied to our own classifier’s internals." why="We wanted the explanations to work with any company’s existing model, so the explainer could only treat the model as a black box it queries." />
+## An explainer that never looks inside
 
-<Decision n={2} total={3} decision="Treat each resume section, such as skills, work experience and education, as a single feature, giving about ten features." alternative="Explain at the word level, across 1,500 word features." why="KernelExplainer probes the model thousands of times per resume. With 1,500 word features, explanations were slow and close to unreadable. Around ten sections made them fast to compute and clear to a candidate." />
+Companies already have their own screening models. We wanted our explanations to sit on top of whatever they used, which meant the explainer couldn't rely on the internals of our own classifier. It could only treat the model as a black box and ask it questions.
 
-<Decision n={3} total={3} decision="Give rejected candidates an explanation with a written reason and areas to improve, alongside the recruiter’s view." alternative="Explanations for recruiters only, as an auditing tool." why="The people most in the dark are the rejected applicants, and the study we built on showed they want to know what to change." />
+After trying LIME and dalex, I settled on SHAP's KernelExplainer. SHAP (SHapley Additive exPlanations) borrows an idea from cooperative game theory: a feature's contribution is its average effect across all the combinations of other features it could join. KernelExplainer estimates that without knowing anything about the model, by asking it about many slightly altered versions of the same resume and watching how the answer moves.
 
-Under the hood, resumes were cleaned and turned into TF-IDF vectors (a way of weighting words by how distinctive they are). A K-nearest-neighbours classifier sorted each resume into one of 25 job categories, trained on a public dataset of labelled resumes, and cosine similarity ranked candidates against each job description. SHAP (SHapley Additive exPlanations) then attributed each decision to the parts of the resume that drove it. The app presented these explanations as bar charts: candidates saw their own, recruiters saw them per candidate alongside a summary plot.
+<Why title="Why it had to be model-agnostic">The explanation layer was meant to work with any company's existing model, so it could only query the model, never open it up.</Why>
 
-The trade-off in Decision 2 is the heart of the project.<SidenoteRef n="1" /> KernelExplainer's generality is exactly what makes it expensive: knowing nothing about the model, it learns the model's behaviour by asking it about many slightly altered versions of the same resume. The cost grows with the number of features, so cutting from 1,500 to about ten paid off twice, once in speed and once in clarity.
+## 1,500 words or ten sections
 
-<Sidenote n="1">Shapley values come from cooperative game theory: a feature’s contribution is its average effect across the combinations of other features it could join. Fewer features means far fewer combinations to estimate.</Sidenote>
+That generality has a price. KernelExplainer probes the model thousands of times per resume, and the work grows with the number of features. Our resumes were represented by 1,500 word features.
 
-<Figure n={1} caption="From resume to explanation: classify, rank, then attribute the decision to resume sections." />
+At the word level, explanations were slow. Worse, they were close to unreadable. Picture a rejected candidate opening a chart of 1,500 words, each nudging their score by a sliver. Nobody learns anything from that.
 
-## Validation
+<PullQuote>I didn’t make the explainer faster by changing the algorithm. I changed what it was explaining.</PullQuote>
 
-We tested the system with unit, integration and acceptance test cases, each judged pass or fail. No accuracy figures were recorded for the classifier, so I don't quote any here.
+Instead of single words, I treated each resume section, such as skills, work experience and education, as one feature. That took us from 1,500 features to about ten.
 
-## Outcome
+It paid off twice. Far fewer features meant far fewer combinations to estimate, so explanations came back quickly inside a web app. And a candidate can do something with an explanation about their skills section in a way they can't with one about a single word.
 
-A working end-to-end platform: upload a resume, have it classified and ranked, and get an explanation, for both candidates and recruiters, in one place.
+<Why title="Why sections, not words">Around ten sections made explanations fast to compute and clear to a candidate. With 1,500 words, they were neither.</Why>
 
-## What I learned
+## What candidates and recruiters saw
 
-Generality has a price, and the right place to pay it isn't always obvious. I didn't make the explainer faster by changing the algorithm. I changed what it was explaining. Choosing the unit of explanation turned out to be a design decision about the reader as much as about computation.
+The app presented the explanations as bar charts. A rejected candidate saw their own, along with a written reason and areas to improve. Recruiters saw them per candidate, alongside a summary plot.
 
-It also showed me the gap between a model that makes decisions and a system people can trust. A model that sorts resumes is the easy part; making its reasoning legible to the person on the receiving end is where the real work is.
+<Why title="Why explain to candidates at all">Explanations for recruiters alone would have made a reasonable auditing tool. But rejected applicants are the people most in the dark, and the study we built on showed they want to know what to change.</Why>
 
-## Artifacts
+We tested the system with unit, integration and acceptance test cases, each judged pass or fail. No accuracy figures were recorded for the classifier, so I don't quote any. What we ended up with was a working platform where a resume goes in, gets classified and ranked, and comes back with an explanation, for candidates and recruiters in one place.
+
+<Callout kind="lesson" title="What I took away">Choosing the unit of explanation was a decision about the reader as much as about computation. The project also showed me the gap between a model that makes decisions and a system people can trust. Sorting resumes is the easy part; making the reasoning legible to the person on the receiving end is where the real work is.</Callout>
 
 The code isn't public.

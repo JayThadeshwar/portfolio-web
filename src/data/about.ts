@@ -4,25 +4,28 @@
  */
 
 export const story = [
-  'My interest in computer science started with a struggling five-year-old laptop. Running development tools and a database together on Windows kept freezing it, so I dual-booted Ubuntu, and the same hardware suddenly ran everything smoothly. It was my first lesson that how a system is built matters as much as the machine underneath.',
-  'By Class 10 I knew I wanted to study computing, so I took the diploma route at Shri Bhagubhai Mafatlal Polytechnic and then joined the B.Tech in Information Technology at DJSCE directly in the second year. Along the way I built for hackathons, clients and a government research lab, and fell for machine learning through my Artificial Intelligence and Statistics courses, choosing every ML elective after that.',
-  'In January 2023 I joined AlphaGrep as a data engineering intern and stayed. Today I own reference data systems that trading depends on, and I keep returning to two questions: how models learn, and how the systems that store and move their data shape what they can do.',
+  'It all started with my sister’s five-year-old laptop. I was trying to run Eclipse, a browser and a database at the same time, and Windows kept freezing. Out of desperation I dual-booted Ubuntu, and the same tired machine suddenly ran everything smoothly. I didn’t fully understand why back then, but it stuck with me: how a system is built matters as much as the hardware underneath.',
+  'By Class 10 I knew I wanted to study computing, so I took the diploma route in IT and then jumped straight into the second year of a B.Tech at DJSCE. Somewhere between hackathons, client projects and an AI course that changed how I saw software, I fell for machine learning, and I picked every ML elective I could after that.',
+  'In January 2023 I walked into AlphaGrep as a data engineering intern and never really left. Today I look after systems that trading depends on every day. Outside work, I’m happiest learning how models learn, and how the data plumbing underneath shapes what they can do.',
 ];
 
 export const interests = [
   {
-    title: 'Data infrastructure',
-    text: 'Pipelines and storage that stay correct at scale: validation, migrations, and data that downstream users can trust.',
+    title: 'Data that tells the truth',
+    text: 'Pipelines finishing isn’t the goal. I care about data that downstream people can trust, which means validation, careful migrations and alerts that catch problems before anyone else does.',
+    color: 'blue',
   },
   {
-    title: 'Machine learning systems',
-    text: 'How models learn and behave, and the infrastructure beneath training and serving them.',
+    title: 'How models learn',
+    text: 'I keep coming back to machine learning: how models learn and behave, and the infrastructure that makes training and serving them possible.',
+    color: 'lime',
   },
   {
-    title: 'Software for real users',
-    text: 'Products built around what people actually need, from students to field teams.',
+    title: 'Software people actually use',
+    text: 'From students to field agents, I like building around what people really need, then watching it make their day a little easier.',
+    color: 'coral',
   },
-];
+] as const;
 
 export const education = [
   {
@@ -52,7 +55,7 @@ export const community = [
   {
     title: 'DJ InIT.AI, the college AI club',
     period: '2021–23',
-    text: 'As Junior Mentor I taught machine learning and Python to 50+ juniors. As Vice President I helped lead a club of about 40 members, co-initiated DataToKnowledge, our first datathon (55–60 teams, 180+ participants), and guided 12 junior mentors through their first research projects.',
+    text: 'I started as a Junior Mentor, teaching machine learning and Python to 50+ juniors. As Vice President I helped lead a club of about 40 members, kicked off DataToKnowledge, our first datathon (55–60 teams, 180+ participants), and guided 12 junior mentors through their first research projects.',
   },
   {
     title: 'Stack Overflow',

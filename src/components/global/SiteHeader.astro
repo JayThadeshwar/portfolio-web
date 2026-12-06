@@ -9,7 +9,7 @@ const isCurrent = (href: string) => path === trim(href) || path.startsWith(`${tr
 
 <header class="site-header no-print" data-site-header>
   <div class="container bar">
-    <a class="wordmark" href="/" aria-label={`${site.name}, home`}>{site.name}</a>
+    <a class="wordmark" href="/" aria-label={`${site.name}, home`}>jay<span class="dot">.</span>thadeshwar</a>
 
     <nav class="nav" aria-label="Main">
       <ul role="list">
@@ -141,20 +141,28 @@ const isCurrent = (href: string) => path === trim(href) || path.startsWith(`${tr
   }
 
   .wordmark {
-    font-family: var(--font-ui);
-    font-weight: 500;
-    font-size: var(--text-ui);
-    letter-spacing: -0.005em;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.03em;
     text-decoration: none;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
   }
 
+  .dot {
+    color: var(--c-lime);
+  }
+
+  :global([data-theme='light']) .dot {
+    color: var(--c-blue);
+  }
+
   .nav ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-5);
+    gap: var(--space-1) var(--space-1);
   }
 
   .nav a,
@@ -168,30 +176,34 @@ const isCurrent = (href: string) => path === trim(href) || path.startsWith(`${tr
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    padding-inline: 0.85rem;
+    border-radius: var(--radius-full);
     font-size: var(--text-ui);
+    font-weight: 500;
+    transition:
+      background-color var(--dur-quick) var(--ease-standard),
+      color var(--dur-quick) var(--ease-standard);
   }
 
-  .nav a:hover,
+  .nav a:hover {
+    color: var(--color-ink);
+    background: var(--color-chip);
+  }
+
   .nav a[aria-current='page'] {
     color: var(--color-ink);
   }
 
-  .nav a::after {
+  .nav a[aria-current='page']::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 10px;
-    height: 2px;
-    background: var(--color-signal);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--dur-quick) var(--ease-standard);
-  }
-
-  .nav a:hover::after,
-  .nav a[aria-current='page']::after {
-    transform: scaleX(1);
+    left: 50%;
+    bottom: 6px;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: var(--color-accent);
   }
 
   .actions {
@@ -202,9 +214,11 @@ const isCurrent = (href: string) => path === trim(href) || path.startsWith(`${tr
 
   .menu-button,
   .menu-close {
-    min-height: 44px;
-    padding-inline: var(--space-3);
-    font-weight: 500;
+    min-height: 40px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-full);
+    border: var(--border-ui);
+    font-weight: 600;
     color: var(--color-ink);
   }
 
@@ -276,13 +290,15 @@ const isCurrent = (href: string) => path === trim(href) || path.startsWith(`${tr
 
   .mobile-menu a {
     font-family: var(--font-display);
+    font-weight: 800;
     font-size: var(--text-3xl);
+    letter-spacing: var(--tracking-display);
     line-height: 1.2;
     color: var(--color-ink);
   }
 
   .mobile-menu a[aria-current='page'] {
-    color: var(--color-signal);
+    color: var(--color-accent);
   }
 
   @media (prefers-reduced-motion: no-preference) {

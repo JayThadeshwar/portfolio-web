@@ -1,15 +1,17 @@
 ---
-title: MESA, helping vernacular-medium students understand their English chapters
+title: "MESA: making sense of the English chapter in front of you"
 seoTitle: "MESA: vernacular learning tool, SIH 2022 winner"
 code: P1
 summary: >-
-  Students schooled in their native language often struggle with English course material. I led a six-member team to build MESA, which teaches the vocabulary, grammar and meaning of the chapters students actually study. It won Smart India Hackathon 2022.
+  A diploma classmate who had studied in Gujarati medium knew English, just not the English in our course material. That stayed with me, so in third year I led a six-member team to build MESA, which walks students through the chapters they actually study. It won Smart India Hackathon 2022.
 contextLabel: Smart India Hackathon · 2022
 context: DJSCE third-year project and Smart India Hackathon 2022
 period: Nov 2021 – Aug 2022
 role: Team lead; built the vocabulary, grammar and assessment modules and integrated the system
 team: Six-member hackathon team
 stack: [React, Django, Python, MongoDB, spaCy, BART-large-CNN, WordNet, Node.js, Dialogflow]
+color: lime
+highlight: { value: "Winner" }
 award: Winner, Smart India Hackathon 2022
 links:
   - { label: Source code, href: "https://github.com/JayThadeshwar/SIH_MESA" }
@@ -20,54 +22,54 @@ teamProgramme: false
 draft: false
 ---
 
-## Context
+## A classmate and a chapter
 
-A classmate from my diploma days had studied in Gujarati medium. They knew basic English, but English course material was a different story: chapters full of words and sentence structures they had never needed before.
+One of my classmates from diploma had studied in Gujarati medium. They could get by in English. But open an English course chapter and it was a different story: words they had never needed before, sentences built in ways they hadn't seen.
 
-Their experience inspired MESA (Multilingual Education System Aid). It isn't another app for learning English from scratch. It helps a student understand the actual English chapter in front of them, through a learning sequence: the hard words first, then how the sentences are built, then a summary in their own language, and finally a quiz to check it all landed.
+There are plenty of apps that teach English from scratch. I wanted something that helped with the actual chapter a student had to study.
 
-In technical terms, MESA is an NLP pipeline behind a React front end and a Django back end, working on chapter text. It surfaces difficult vocabulary, tags and explains sentence structure, writes an abstractive summary and translates it into Hindi or Marathi, and generates questions automatically.
-
-## My role
-
-I led a six-member team in my third year at DJSCE. I planned the architecture, split the work into modules and assigned them, and coordinated development across all of them. I personally built the **vocabulary**, **grammar** and **assessment** modules, contributed to the other modules during integration, and integrated the whole system end to end. The other modules (summarisation, two learning games and a conversational agent) were assigned to teammates.
-
-## Constraints
-
-- **The user isn't a linguist.** Every output had to make sense to a student, not just score well on an algorithm's own terms.
-- **No local GPU.** Running a large summarisation model ourselves wasn't realistic.
-- **The team changed mid-build.** Teammates left to focus on campus placements, and new members had to take over their components quickly.
-
-## Decisions
-
-<Decision n={1} total={3} decision="Combine TextRank with the Dale-Chall readability formula, then filter out common English words, to pick each chapter’s difficult words." alternative="Use TextRank’s ranking on its own." why="When students marked the words they found hard, TextRank’s picks didn’t match. It finds words central to the text, which isn’t the same as words a learner struggles with. Dale-Chall added a difficulty signal." />
-
-<Decision n={2} total={3} decision="Generate native-language summaries with BART-large-CNN through a hosted inference API, then translate them." alternative="Run the model locally, or use extractive summarisation." why="Abstractive summaries read more naturally for a student than stitched-together sentences, and the hosted API meant we needed no local GPU for inference." />
-
-<Decision n={3} total={3} decision="Build quiz questions only from key phrases that also appear in the chapter’s generated summary." alternative="Draw questions from every key phrase in the full chapter." why="Anchoring questions to the summary keeps them on the core content, so the quiz tests what matters rather than peripheral details." />
-
-The vocabulary module scores words with TextRank (a PageRank-style ranking over word co-occurrence) and scores sentences with Dale-Chall, spreading each sentence's score across its words. Both scores are normalised and summed, the top seven words are kept, and anything on a list of the 10,000 most common English words is dropped. For each word, the student sees synonyms, antonyms, definitions, examples, pronunciation and a Hindi or Marathi translation, drawn from WordNet and a dictionary API.
-
-The grammar module uses spaCy to colour-code nouns, verbs, adjectives and conjunctions in the chapter's most important sentences, resolves pronouns back to the people they refer to, and teaches subject-verb-object structure with example sentences.
-
-The assessment module generates multiple-choice questions at request time, with no stored question bank: it extracts key phrases, blanks one out of a summary sentence, works out which sense of the word is meant, and builds distractors from related WordNet concepts. Alongside those sit synonym and antonym questions, sentence construction, and Hindi-to-English translation.
+That became MESA, short for Multilingual Education System Aid. It takes a chapter and walks the student through it in four steps: the hard words first, then how the sentences are built, then a summary in Hindi or Marathi, and finally a quiz to check it all landed.
 
 <Figure n={1} caption="MESA’s learning sequence: vocabulary, sentence structure, native-language summary, then assessment." />
 
-## Validation
+## Leading six people, and then some new ones
 
-The most useful test was the simplest one. We asked vernacular-medium students to mark the words they found difficult in school textbook chapters, and compared their choices with TextRank's rankings. The mismatch is what led to Dale-Chall and the common-word filter. Beyond that, we tested each module against functional test cases; we didn't run a formal user study or accuracy evaluation.
+I led a six-member team in my third year at DJSCE. I planned the architecture, split it into modules, handed them out and kept everyone moving toward one system. I built three of the modules myself: vocabulary, grammar and assessment. Teammates took summarisation, two learning games and a conversational agent. I pitched in on those during integration, then wired the whole thing together end to end, a React front end on a Django back end.
 
-## Outcome
+Partway through, the team changed. Some teammates left to focus on campus placements, and new members had to take over their components quickly. A lot of my job became explaining: what each part did and how it fit into the whole. I learned to answer questions fast and to change the plan when an approach turned out to be infeasible.
 
-MESA won **Smart India Hackathon 2022** (Senior Software Edition), solving a problem statement set by DRDO, at the Grand Finale on 25 and 26 August 2022.
+## When the algorithm was right and still wrong
 
-Getting there meant holding the team together. When teammates left for placements, I helped new members take over their components by explaining what each part did and how it fit into the whole. I learned to coordinate across components, answer questions quickly, and change plans when an approach proved infeasible.
+The vocabulary module was supposed to find the words a student would trip over. I started with TextRank, which ranks words a bit like PageRank ranks web pages: by how connected they are to everything else in the text.
 
-## What I learned
+To check it, we ran the simplest test we could. We gave vernacular-medium students chapters from school textbooks and asked them to mark the words they found difficult. Then we compared their marks with TextRank's list.
 
-An algorithm can do exactly what it was designed to do and still miss what the user needs. TextRank was working perfectly. It just wasn't answering the question a struggling student was asking. I've carried that into everything since: check the output against the person it's for, not just against the algorithm's own objective.
+They didn't match. TextRank was doing its job. It found the words most central to the chapter. But central isn't the same as difficult, and a word can sit at the heart of a chapter while every student already knows it.
 
-## Artifacts
+<PullQuote>TextRank was working perfectly. It just wasn’t answering the question a struggling student was asking.</PullQuote>
 
-[Source code on GitHub](https://github.com/JayThadeshwar/SIH_MESA). The front end and back end live on the `main-frontend` and `main-backend` branches.
+So I added a second signal. The Dale-Chall readability formula scores how hard a sentence is to read, and I spread each sentence's score across its words. I normalised both scores, added them, kept the top seven words, and dropped anything on a list of the 10,000 most common English words. For each word that survived, the student sees synonyms, antonyms, definitions, examples, pronunciation and a Hindi or Marathi translation, drawn from WordNet and a dictionary API.
+
+<Why title="Why TextRank wasn’t enough on its own">It finds words that matter to the text, not words a learner struggles with. Dale-Chall added a sense of difficulty, and the common-word filter cleared out words students already knew.</Why>
+
+## Sentences, summaries and a quiz
+
+My grammar module uses spaCy to colour-code nouns, verbs, adjectives and conjunctions in the chapter's most important sentences. It traces pronouns back to the people they refer to, and teaches subject-verb-object structure with example sentences.
+
+For the summary, MESA uses BART-large-CNN, a model that writes a summary in its own words instead of stitching existing sentences together. The summary is then translated into Hindi or Marathi.
+
+<Why title="Why a hosted model">We had no local GPU, so running a large summarisation model ourselves wasn't realistic. A hosted inference API gave us natural-sounding summaries without the hardware.</Why>
+
+The assessment module builds multiple-choice questions on the spot, with no stored question bank. It pulls out key phrases, blanks one out of a summary sentence, works out which sense of the word is meant, and builds the wrong options from related WordNet concepts. Alongside those sit synonym and antonym questions, sentence construction and Hindi-to-English translation.
+
+I only used key phrases that also appear in the chapter's summary. That kept the quiz on the core content rather than stray details.
+
+## Winning, honestly
+
+MESA won Smart India Hackathon 2022 (Senior Software Edition), solving a problem statement set by DRDO, at the Grand Finale on 25 and 26 August 2022.
+
+To be straight about the testing: each module went through functional test cases, and the word-marking exercise reshaped the vocabulary module. We didn't run a formal user study or accuracy evaluation.
+
+<Callout kind="lesson" title="What I took away">An algorithm can do exactly what it was designed to do and still miss what the user needs. Since MESA, I check output against the person it's for, not just against the algorithm's own objective.</Callout>
+
+The code is on [GitHub](https://github.com/JayThadeshwar/SIH_MESA). The front end and back end live on the `main-frontend` and `main-backend` branches.

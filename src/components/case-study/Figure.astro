@@ -55,14 +55,8 @@ const { n, caption, src, alt = '', description } = Astro.props;
     margin-block: var(--space-7) !important;
   }
 
-  @media (min-width: 70em) {
-    .figure {
-      margin-right: calc(-1 * (var(--margin-col) + var(--margin-gap)) * 0.5) !important;
-    }
-  }
-
   .frame {
-    border: var(--border-hair);
+    border-radius: var(--radius-lg);
     background: var(--color-bg-raised);
     overflow: hidden;
   }
@@ -73,11 +67,9 @@ const { n, caption, src, alt = '', description } = Astro.props;
 
   .frame--placeholder {
     aspect-ratio: 16 / 9;
-    background-image:
-      linear-gradient(var(--color-rule) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
-    background-size: 32px 32px;
-    background-position: -1px -1px;
+    background:
+      radial-gradient(80% 90% at 15% 10%, color-mix(in srgb, var(--pc, var(--c-blue)) 22%, transparent), transparent 70%),
+      var(--color-bg-raised);
   }
 
   .placeholder {
@@ -90,10 +82,15 @@ const { n, caption, src, alt = '', description } = Astro.props;
 
   .nodes {
     width: min(70%, 28rem);
-    fill: var(--color-bg-raised);
-    stroke: var(--color-rule-strong);
-    stroke-width: 1.25;
-    stroke-dasharray: 4 4;
+    fill: none;
+    stroke: var(--pc-ink, var(--color-rule-strong));
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+    opacity: 0.8;
+  }
+
+  .nodes rect {
+    rx: 8px;
   }
 
   figcaption {
@@ -108,7 +105,7 @@ const { n, caption, src, alt = '', description } = Astro.props;
   }
 
   figcaption .label {
-    color: var(--color-ink-3);
+    color: var(--pc-ink, var(--color-ink-3));
   }
 
   .describe {

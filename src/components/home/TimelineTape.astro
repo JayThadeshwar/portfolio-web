@@ -85,7 +85,17 @@ const latest = milestones[milestones.length - 1];
 <style>
   .tape {
     margin-top: var(--space-8);
+    --m1: var(--c-blue);
+    --m2: var(--c-lime);
+    --m3: var(--c-coral);
+    --m4: var(--c-amber);
   }
+
+  /* Milestone markers cycle through the project colours. */
+  .milestone:nth-child(4n + 1) { --mc: var(--m1); }
+  .milestone:nth-child(4n + 2) { --mc: var(--m2); }
+  .milestone:nth-child(4n + 3) { --mc: var(--m3); }
+  .milestone:nth-child(4n + 4) { --mc: var(--m4); }
 
   .track,
   .caption {
@@ -111,20 +121,12 @@ const latest = milestones[milestones.length - 1];
   .milestone::before {
     content: '';
     position: absolute;
-    left: calc(-1 * var(--space-4) - 4px);
-    top: 0.45em;
-    width: 7px;
-    height: 1px;
-    background: var(--color-rule-strong);
-  }
-
-  .milestone.is-latest::before {
+    left: calc(-1 * var(--space-4) - 4.5px);
+    top: 0.35em;
     width: 8px;
     height: 8px;
-    left: calc(-1 * var(--space-4) - 4.5px);
-    top: 0.3em;
     border-radius: 50%;
-    background: var(--color-signal);
+    background: var(--mc);
   }
 
   .year {
@@ -151,29 +153,24 @@ const latest = milestones[milestones.length - 1];
     .track {
       display: block;
       position: relative;
-      height: 1px;
-      background: var(--color-rule-strong);
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--color-rule), var(--color-rule-strong));
       margin-inline: var(--space-2);
     }
 
     .tick {
       position: absolute;
       left: var(--x);
-      top: -4px;
-      width: 1px;
-      height: 9px;
+      top: -3px;
+      width: 2px;
+      height: 8px;
+      border-radius: 1px;
       background: var(--color-rule-strong);
     }
 
     .now {
-      position: absolute;
-      left: var(--x);
-      top: -4px;
-      width: 9px;
-      height: 9px;
-      margin-left: -4px;
-      border-radius: 50%;
-      background: var(--color-signal);
+      display: none;
     }
 
     .milestones {
@@ -198,11 +195,13 @@ const latest = milestones[milestones.length - 1];
     }
 
     .milestone::before {
-      left: 0;
-      top: -14px;
-      width: 1px;
-      height: 22px;
-      background: var(--color-ink-2);
+      left: -5px;
+      top: -6px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--mc);
+      box-shadow: 0 0 0 4px var(--color-bg);
     }
 
     .milestone.is-latest {
@@ -212,12 +211,7 @@ const latest = milestones[milestones.length - 1];
 
     .milestone.is-latest::before {
       left: auto;
-      right: 0;
-      top: -14px;
-      width: 1px;
-      height: 22px;
-      border-radius: 0;
-      background: var(--color-signal);
+      right: -5px;
     }
 
     .year,
@@ -235,7 +229,11 @@ const latest = milestones[milestones.length - 1];
     }
 
     .milestone.is-active .name {
-      color: var(--color-signal);
+      color: var(--color-accent);
+    }
+
+    .milestone {
+      padding-top: var(--space-4);
     }
 
     /* Details stay in the accessibility tree; the caption shows them visually. */
@@ -249,29 +247,16 @@ const latest = milestones[milestones.length - 1];
     }
 
     .caption {
-      display: block;
+      display: inline-block;
       margin-top: var(--space-4);
       margin-inline: var(--space-2);
-      padding-top: var(--space-3);
-      border-top: var(--border-hair);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      background: var(--color-chip);
       font-size: var(--text-sm);
-      color: var(--color-ink-2);
-      min-height: 2.5em;
+      color: var(--color-ink);
     }
   }
 
-  @media (min-width: 56.25em) and (prefers-reduced-motion: no-preference) {
-    .now {
-      animation: pulse 1.2s var(--ease-standard) 900ms 1;
-    }
-  }
 
-  @keyframes pulse {
-    0% {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 60%, transparent);
-    }
-    100% {
-      box-shadow: 0 0 0 10px transparent;
-    }
-  }
 </style>

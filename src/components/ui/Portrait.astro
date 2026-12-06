@@ -3,23 +3,24 @@ import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
 /**
- * Portrait with caption. Without `src`, renders the monogram placeholder (design-spec §9),
- * at the same size, so swapping in the real photo changes no layout.
+ * Portrait with optional colour glow. Without `src`, renders a monogram placeholder at the
+ * same size, so swapping in the real photo changes no layout.
  */
 export interface Props {
   src?: ImageMetadata;
   alt?: string;
   caption?: string;
-  size?: 'hero' | 'about' | 'thumb';
+  size?: 'hero' | 'about';
   loading?: 'eager' | 'lazy';
+  glow?: boolean;
 }
 
-const { src, alt = 'Portrait of Jay Thadeshwar', caption, size = 'hero', loading = 'lazy' } = Astro.props;
-const widths = size === 'thumb' ? [72, 144] : [320, 480, 640, 960];
-const sizes = size === 'thumb' ? '72px' : '(min-width: 56.25em) 25vw, 60vw';
+const { src, alt = 'Portrait of Jay Thadeshwar', caption, size = 'hero', loading = 'lazy', glow = false } = Astro.props;
+const widths = [320, 480, 640, 960];
+const sizes = '(min-width: 56.25em) 25vw, 60vw';
 ---
 
-<figure class:list={['portrait', `portrait--${size}`]}>
+<figure class:list={['portrait', `portrait--${size}`, { 'portrait--glow': glow }]}>
   <div class="frame">
     {
       src ? (
@@ -37,25 +38,50 @@ const sizes = size === 'thumb' ? '72px' : '(min-width: 56.25em) 25vw, 60vw';
 <style>
   .portrait {
     margin: 0;
+    position: relative;
+    isolation: isolate;
   }
 
   .frame {
+    position: relative;
     aspect-ratio: 4 / 5;
-    border: var(--border-hair);
+    border-radius: var(--radius-xl);
     background: var(--color-bg-raised);
     overflow: hidden;
   }
 
-  .portrait--thumb .frame {
-    aspect-ratio: 1;
-    width: 72px;
+  /* Soft four-colour glow behind the frame. */
+  .portrait--glow .frame::before {
+    content: none;
+  }
+
+  .portrait--glow::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    border-radius: calc(var(--radius-xl) + 10px);
+    background: conic-gradient(from 210deg, var(--c-blue), var(--c-lime), var(--c-coral), var(--c-amber), var(--c-blue));
+    filter: blur(26px);
+    opacity: 0.5;
+    z-index: -1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .portrait--glow::before {
+      animation: spin 24s linear infinite;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      filter: blur(26px) hue-rotate(360deg);
+    }
   }
 
   .frame :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: saturate(0.85) sepia(0.06);
   }
 
   .placeholder {
@@ -63,30 +89,19 @@ const sizes = size === 'thumb' ? '72px' : '(min-width: 56.25em) 25vw, 60vw';
     place-items: center;
     width: 100%;
     height: 100%;
-    background-image:
-      linear-gradient(var(--color-rule) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
-    background-size: 24px 24px;
-    background-position: -1px -1px;
+    background: radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--c-blue) 22%, var(--color-bg-raised)), var(--color-bg-raised) 70%);
   }
 
   .placeholder span {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 6vw, 5.5rem);
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-size: clamp(3.5rem, 7vw, 5.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
     color: var(--color-ink);
-    opacity: 0.22;
-    background: var(--color-bg-raised);
-    padding-inline: 0.15em;
-  }
-
-  .portrait--thumb .placeholder span {
-    font-size: 1.5rem;
-    opacity: 0.4;
+    opacity: 0.18;
   }
 
   figcaption {
-    margin-top: var(--space-2);
+    margin-top: var(--space-3);
   }
 </style>

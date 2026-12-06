@@ -1,16 +1,13 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import TableOfContents from '@/components/case-study/TableOfContents.astro';
 import { formatDate, postHref, readingTime, streamLabels, type Post } from '@/lib/content';
-import type { MarkdownHeading } from 'astro';
 import { site } from '@/data/site';
 
 export interface Props {
   post: Post;
-  headings: MarkdownHeading[];
   next?: Post;
 }
-const { post, headings, next } = Astro.props;
+const { post, next } = Astro.props;
 const { data } = post;
 const minutes = readingTime(post.body);
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -61,11 +58,8 @@ const article = {
       <p class="lede">{data.description}</p>
     </header>
 
-    <div class="editorial-body">
-      <TableOfContents headings={headings} />
-      <div class="prose">
-        <slot />
-      </div>
+    <div class="prose body">
+      <slot />
     </div>
 
     <footer class="post-footer no-print">
@@ -98,11 +92,11 @@ const article = {
 
   .kicker a {
     text-decoration: none;
-    color: var(--color-signal);
+    color: var(--color-accent);
   }
 
   .draft {
-    color: var(--color-caution);
+    color: var(--c-amber);
   }
 
   .title {
@@ -125,7 +119,7 @@ const article = {
     border-bottom: var(--border-hair);
   }
 
-  .editorial-body {
+  .body {
     margin-top: var(--space-7);
   }
 
@@ -152,6 +146,6 @@ const article = {
   }
 
   .next:hover .next-title {
-    color: var(--color-signal);
+    color: var(--color-accent);
   }
 </style>

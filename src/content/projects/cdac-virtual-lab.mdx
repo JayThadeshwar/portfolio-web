@@ -1,15 +1,17 @@
 ---
-title: A virtual chemistry lab for students cut off from real ones
+title: "A chemistry lab for students who couldn't get to one"
 seoTitle: "Virtual chemistry lab with C-DAC"
 code: P4
 summary: >-
-  When pandemic school closures shut students out of science labs, as lead developer in a team of three at C-DAC, I built a Class 9 experiment on how electricity conducts through acids and bases. Reviews pushed me to rebuild it around the student, as a state-driven experiment.
+  In 2021, with schools closed by the pandemic, I was lead developer in a team of three at C-DAC, building a Class 9 experiment on how electricity conducts through acids and bases. My first version worked, but reviews showed me it was built around clicks, not students, so I rebuilt it.
 contextLabel: C-DAC · 2021
 context: Centre for Development of Advanced Computing (C-DAC), Mumbai
 period: May 2021 – Sep 2021
 role: Lead developer; built about 90% of the application
 team: Team of three
 stack: [React, JavaScript, Material-UI, Framer Motion, React Router, Netlify]
+color: amber
+highlight: { value: "~5,000 students a month" }
 links:
   - { label: Source code, href: "https://github.com/JayThadeshwar/Cdac-Exp" }
   - { label: Live demo, href: "https://conduction-of-electricity-through-acids-and-bases.netlify.app/" }
@@ -20,42 +22,38 @@ teamProgramme: false
 draft: false
 ---
 
-## Context
+## A bulb that lights, or doesn't
 
-In 2021, pandemic school closures cut students off from science laboratories. C-DAC, a government research organisation, set out to put virtual experiments online for schools, and student teams each took one experiment. Ours was a Class 9 chemistry experiment: test which solutions conduct electricity by wiring up a circuit and watching whether a bulb lights.
+In 2021, pandemic school closures cut students off from science labs. C-DAC, a government research organisation, set out to put virtual experiments online for schools, and student teams each took one experiment.
 
-## My role
+Ours was from Class 9 chemistry. You wire up a circuit, pour a solution into a beaker and watch the bulb. Hydrochloric and sulphuric acid conduct, so the bulb lights. Glucose and alcohol don't, so it stays dark. Simple on paper, as long as the chemistry is right and a Class 9 student with little lab experience can follow along.
 
 I was lead developer in a team of three, guided by Dr. M. Sasikumar, Executive Director of C-DAC Mumbai, and our faculty mentors. I built about 90% of the application: the circuit simulation, the chemical animations, the experiment logic, routing and integration. My teammates built the home page and the end-of-experiment quiz.
 
-## Constraints
+## It worked, and that wasn't enough
 
-- **The user is a Class 9 student** with limited lab experience.
-- **The chemistry has to be right**: the acids (hydrochloric and sulphuric) conduct and light the bulb; glucose and alcohol don't.
-- **Wiring needs precision**, and dragging small connections on a tiny screen is frustrating.
+My first version triggered each animation in response to individual clicks. Click here, a wire connects. Click there, something pours. Technically, it all worked.
 
-## Decisions
+In our regular reviews, Dr. Sasikumar and my mentors kept pushing me to think about how a student actually moves through the experiment. Someone new to a lab doesn't know the right order of steps, and a pile of independent clicks doesn't teach it. Dr. Sasikumar suggested a state-driven design.
 
-<Decision n={1} total={3} decision="Rebuild the experiment around one central state that coordinates every animation and advances only when each step is done correctly." alternative="My first version, which triggered each animation in response to individual clicks." why="In regular reviews, my mentors pushed me to think about how a student moves through the experiment, and Dr. Sasikumar suggested a state-driven design. A fixed sequence keeps a student on the right procedure." />
+So I rebuilt it around one central state that coordinates every animation and moves the experiment forward only when each step is done correctly.
 
-<Decision n={2} total={3} decision="Unlock wire connections one at a time, in the order a real circuit is built." alternative="Let students connect wires in any order." why="Students can’t skip a step, so they learn the actual procedure and always get instant, correct visual feedback." />
+<PullQuote>My first version was built around clicks, not around a Class 9 student trying to understand conductivity.</PullQuote>
 
-<Decision n={3} total={3} decision="Support screens down to tablet size, and ask users on smaller devices to switch to a laptop or desktop." alternative="Squeeze the experiment onto phones." why="Connecting circuit wires needs precision that a phone screen can’t give, and a broken experience teaches nothing." />
+## Building the circuit in the right order
 
-In the rebuilt version, the circuit's four wire connections unlock in sequence; each sample tube tilts and pours into the beaker; the bulb glows only for the acids; and the experiment tracks which samples have been tested, unlocking the quiz once all four are done. Students can reset the beaker and test again without reloading.
+In the rebuilt version, the circuit's four wire connections unlock one at a time, in the order you would build a real circuit. Each sample tube tilts and pours into the beaker. The bulb glows only for the acids. The experiment keeps track of which samples you've tested and unlocks the quiz once all four are done, and you can reset the beaker and test again without reloading.
 
-## Validation
+<Why title="Why lock the wiring order">Students can't skip a step, so they learn the actual procedure and always get instant, correct visual feedback.</Why>
 
-Every iteration went through regular reviews with Dr. Sasikumar and our faculty mentors, which is where the state-driven redesign came from.
+Phones were a harder call. Dragging small wire connections takes precision, and on a tiny screen it's frustrating. I supported screens down to tablet size and asked people on smaller devices to switch to a laptop or desktop.
 
-## Outcome
+<Why title="Why not phones">A phone screen can't give the precision the wiring needs, and a broken experience teaches nothing.</Why>
 
-The experiment is hosted on C-DAC's Vidyakash portal and has been used by about 5,000 students a month. It belongs to a national virtual lab initiative that, across all its labs, has reached nearly 400,000 students and 28,000 teachers in 8,000 schools; those are the initiative's figures, not this experiment's.
+## Where it lives now
 
-## What I learned
+The experiment is hosted on C-DAC's Vidyakash portal and has been used by about 5,000 students a month. It belongs to a national virtual lab initiative that, across all its labs, has reached nearly 400,000 students and 28,000 teachers in 8,000 schools. Those are the initiative's figures, not this experiment's.
 
-Design around what the user knows and needs. My first version worked, technically, but it was built around clicks, not around a Class 9 student trying to understand conductivity. Rebuilding it taught me to step into the user's shoes before writing the code.
+<Callout kind="lesson" title="What I took away">Design around what the user knows and needs. My first version was correct, but it took stepping into a student's shoes before writing the code to make it useful.</Callout>
 
-## Artifacts
-
-[Source code on GitHub](https://github.com/JayThadeshwar/Cdac-Exp) and a [live demo](https://conduction-of-electricity-through-acids-and-bases.netlify.app/).
+The [source code](https://github.com/JayThadeshwar/Cdac-Exp) is on GitHub, and you can try the [live demo](https://conduction-of-electricity-through-acids-and-bases.netlify.app/).

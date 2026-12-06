@@ -8,7 +8,9 @@ const updatedLabel = updated.toLocaleDateString('en-GB', { day: '2-digit', month
 
 <footer class="site-footer no-print">
   <div class="container">
-    <p class="invite">Write to me</p>
+    <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <p class="invite">Say hello <span aria-hidden="true">👋</span></p>
+    <p class="invite-sub">Got a project, a question about data, or just want to talk shop? My inbox is open.</p>
     <p class="email">
       <a href={`mailto:${site.email}`}>{site.email}</a>
       <CopyButton value={site.email} label="Copy" />
@@ -36,7 +38,7 @@ const updatedLabel = updated.toLocaleDateString('en-GB', { day: '2-digit', month
     </div>
 
     <p class="colophon">
-      Set in Newsreader, Inter and JetBrains Mono. Built with Astro. © {updated.getFullYear()}&nbsp;{site.name}.
+      Set in Bricolage Grotesque, Inter and JetBrains Mono. Built with Astro. © {updated.getFullYear()}&nbsp;{site.name}.
     </p>
   </div>
 </footer>
@@ -44,15 +46,26 @@ const updatedLabel = updated.toLocaleDateString('en-GB', { day: '2-digit', month
 <style>
   .site-footer {
     margin-top: var(--space-section);
-    border-top: var(--border-hair);
-    padding-block: var(--space-8) var(--space-6);
+    padding-block: 0 var(--space-6);
+  }
+
+  .stripe {
+    margin-bottom: var(--space-8);
   }
 
   .invite {
     font-family: var(--font-display);
-    font-size: var(--text-3xl);
-    line-height: 1.1;
-    letter-spacing: var(--tracking-heading);
+    font-size: var(--text-4xl);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: var(--tracking-display);
+  }
+
+  .invite-sub {
+    margin-top: var(--space-3);
+    font-size: var(--text-lg);
+    color: var(--color-ink-2);
+    max-width: 48ch;
   }
 
   .email {
@@ -60,9 +73,16 @@ const updatedLabel = updated.toLocaleDateString('en-GB', { day: '2-digit', month
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3) var(--space-4);
-    margin-top: var(--space-3);
+    margin-top: var(--space-5);
     font-family: var(--font-display);
-    font-size: var(--text-xl);
+    font-weight: 700;
+    font-size: var(--text-2xl);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .email a {
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
   }
 
   .email a {
@@ -97,7 +117,7 @@ const updatedLabel = updated.toLocaleDateString('en-GB', { day: '2-digit', month
   .links a:hover {
     color: var(--color-ink);
     text-decoration: underline;
-    text-decoration-color: var(--color-signal);
+    text-decoration-color: var(--color-accent);
   }
 
   .colophon {

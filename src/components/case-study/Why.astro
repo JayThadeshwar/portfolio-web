@@ -1,0 +1,53 @@
+---
+/** "Why I chose this" note: a short explanation of a decision, in the project's colour. */
+export interface Props {
+  title?: string;
+}
+const { title = 'Why I chose this' } = Astro.props;
+---
+
+<div class="why" role="note" aria-label={title}>
+  <p class="why-title">{title}</p>
+  <div class="why-body"><slot /></div>
+</div>
+
+<style>
+  .why {
+    margin-block: var(--space-6) !important;
+    padding: var(--space-4) var(--space-5);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    border-left: 4px solid var(--pc, var(--c-amber));
+    background: var(--color-bg-raised);
+  }
+
+  .why-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  .why-title::before {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.5em;
+    border-radius: 50%;
+    background: var(--pc, var(--c-amber));
+    vertical-align: 0.05em;
+  }
+
+  .why-body {
+    margin-top: var(--space-2);
+    color: var(--color-ink);
+    font-size: var(--text-ui);
+    line-height: 1.6;
+  }
+
+  .why-body :global(p + p) {
+    margin-top: 0.7em;
+  }
+</style>

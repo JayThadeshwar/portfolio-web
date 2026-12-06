@@ -20,7 +20,7 @@ const { jsonLd = [], ...seo } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#121211" />
+    <meta name="theme-color" content="#0d1020" />
     <meta name="author" content={site.name} />
     <meta name="generator" content={Astro.generator} />
     {/* Apply the stored theme and the JS flag before first paint. Dark is the default. */}
@@ -31,14 +31,14 @@ const { jsonLd = [], ...seo } = Astro.props;
         try {
           if (localStorage.getItem('theme') === 'light') {
             root.setAttribute('data-theme', 'light');
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f5f0');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f6f7fb');
           }
         } catch (e) {
           /* Storage blocked: stay dark. */
         }
       })();
     </script>
-    <Font cssVariable="--font-newsreader" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-bricolage" preload />
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-jetbrains-mono" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -70,7 +70,7 @@ const { jsonLd = [], ...seo } = Astro.props;
     z-index: calc(var(--z-overlay) + 1);
     padding: var(--space-2) var(--space-4);
     background: var(--color-ink);
-    color: var(--color-on-ink);
+    color: var(--color-bg);
     font-weight: 500;
     text-decoration: none;
     transform: translateY(-200%);

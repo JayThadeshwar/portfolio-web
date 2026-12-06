@@ -18,14 +18,8 @@ const metric = z.object({
   status: z.enum(['measured', 'estimated']).optional(),
 });
 
-const beforeAfter = z.object({
-  label: z.string().min(1),
-  before: z.number().positive(),
-  after: z.number().nonnegative(),
-  /** Unit appended to the numbers, e.g. "M rows" or "s". */
-  unit: z.string(),
-  status: z.enum(['measured', 'estimated']),
-});
+/** Project colours (design: Direction A "Night Market"). Each case study owns one. */
+export const projectColors = ['blue', 'lime', 'coral', 'amber', 'violet', 'teal'] as const;
 
 const link = z.object({
   label: z.string().min(1),
@@ -49,10 +43,12 @@ const caseStudy = ({ image }: SchemaContext) =>
     role: z.string().min(1),
     team: z.string().min(1),
     stack: z.array(z.string()).min(1),
-    /** Up to three headline metrics, shown under the title. */
+    /** Up to three headline numbers, shown on the case-study cover. */
     metrics: z.array(metric).max(3).default([]),
-    /** Optional before/after comparison used on featured cards. */
-    beforeAfter: beforeAfter.optional(),
+    /** The big line on the project card, e.g. { value: "up to 63% faster" } or { value: "Winner" }. */
+    highlight: z.object({ value: z.string().min(1), label: z.string().optional() }).optional(),
+    /** Card and cover colour. */
+    color: z.enum(projectColors).default('blue'),
     /** Short award or distinction line, e.g. "Winner, Smart India Hackathon 2022". */
     award: z.string().optional(),
     links: z.array(link).default([]),

@@ -1,14 +1,17 @@
 ---
-title: Teaching a model to describe a photo
+title: "Teaching a model to describe a photo, one word at a time"
+seoTitle: "Image captioning with VGG16 and an LSTM"
 code: P3
 summary: >-
-  For my computer vision course, I built an image captioning model that pairs a pre-trained VGG16 image encoder with an LSTM language model. Trained on Flickr8k within tight memory limits, it reached BLEU-1 0.526 and BLEU-2 0.304 on held-out images.
+  For my computer vision course, I wanted to see how a model could look at a photo and put it into words. I paired a pre-trained VGG16 image encoder with an LSTM language model, trained it on Flickr8k within tight memory limits, and reached BLEU-1 0.526 and BLEU-2 0.304 on held-out images.
 contextLabel: DJSCE coursework · B.Tech
 context: DJSCE, Image Analysis and Computer Vision course
 period: B.Tech, Semester VI coursework
 role: Individual project
 team: Solo
 stack: [Python, Keras, TensorFlow, VGG16, LSTM, NumPy]
+color: teal
+highlight: { value: "BLEU-1 0.526" }
 metrics:
   - { value: "0.526", label: BLEU-1 on held-out images, status: measured }
   - { value: "0.304", label: BLEU-2 on held-out images, status: measured }
@@ -22,39 +25,38 @@ teamProgramme: false
 draft: false
 ---
 
-## Context
+## Two skills in one sentence
 
-Show a person a photo and they'll describe it in a sentence without thinking. For a model, that sentence needs two very different skills: seeing what's in the image, and producing language one word at a time. I built this for my Image Analysis and Computer Vision course to explore how visual features can guide language generation.
+Show someone a photo and they'll describe it in a sentence without a second thought. For a model, that one sentence takes two very different skills: seeing what's in the picture, and producing language one word at a time.
 
-## My role
+I built this on my own for my Image Analysis and Computer Vision course, from data preparation through training and evaluation, because I wanted to understand how the first skill could guide the second.
 
-This was a solo project: data preparation, model, training and evaluation.
+## Borrowing a pair of eyes
 
-## Constraints
+Flickr8k is a small dataset for this kind of job: 8,091 images, each with five human-written captions, 40,455 captions in all. Teaching a network to see from that alone wasn't realistic.
 
-- **Small dataset.** Flickr8k has 8,091 images, each with five human-written captions (40,455 in total).
-- **Limited memory.** Expanding every caption into word-by-word training sequences produced far more data than fit in memory at once.
+So I borrowed one that already could. VGG16, pre-trained on ImageNet, turns each image into a 4,096-number summary of what it contains. I removed its final classification layer and compressed that vector down to 256.
 
-## Decisions
+<Why title="Why transfer learning">VGG16 had already learned visual features from a far larger dataset. That left the captioning data free to teach the language side.</Why>
 
-<Decision n={1} total={2} decision="Use VGG16, pre-trained on ImageNet, as the image encoder, with its final classification layer removed." alternative="Train an image encoder from scratch on Flickr8k." why="Transfer learning let the model start from visual features already learned on a far larger dataset, leaving the captioning data to teach the language side." />
+On the language side, an embedding layer and a 256-unit LSTM (a recurrent network that keeps a running memory of a sequence) read the words written so far. The two branches are added together and passed through a dense layer that predicts the next word from a vocabulary of 8,485 tokens.
 
-<Decision n={2} total={2} decision="Stream training batches through a data generator." alternative="Build every training sequence up front and hold it all in memory." why="The full set of sequences exceeded available memory. A generator builds each batch on demand, so training fits on modest hardware." />
+Before training, I lowercased the captions, stripped special characters, and wrapped each one in start and end markers, up to 35 words long.
 
-The model has two branches. VGG16 turns each image into a 4,096-number feature vector, compressed to 256. On the language side, an embedding layer and a 256-unit LSTM encode the words so far. The two are added together and passed through a dense layer to predict the next word from a vocabulary of 8,485 tokens. Captions were lowercased, stripped of special characters and wrapped in start and end markers, up to 35 words long. I trained with categorical cross-entropy and the Adam optimiser.
+## When the data wouldn't fit
 
-## Validation
+To learn word by word, every caption has to be expanded into a staircase of training examples: given the image and the first word, predict the second; given the first two, predict the third; and so on. Across tens of thousands of captions, that produced far more data than fit in memory at once.
 
-I held out 10% of the images for testing and scored the generated captions with BLEU, which measures how many single words (BLEU-1) and word pairs (BLEU-2) overlap with the human captions.
+Rather than build it all up front, I wrote a data generator that assembles each batch on demand and streams it to the model. Training then fit on modest hardware.
 
-## Outcome
+<Why title="Why a generator">The full set of training sequences exceeded available memory. Building each batch only when it was needed solved that without changing the model.</Why>
 
-Over 20 epochs, training loss fell from 5.22 to 2.19. On the held-out images, the model scored **BLEU-1 0.526** and **BLEU-2 0.304**.
+## How it did
 
-## What I learned
+I trained for 20 epochs with categorical cross-entropy and the Adam optimiser, and training loss fell from 5.22 to 2.19.
 
-This project gave me practical experience connecting visual representations with sequential language modelling. It also taught me to adapt training to the resources I actually had: when the data wouldn't fit in memory, I changed how it was fed to the model.
+I had held out 10% of the images for testing. I scored the captions the model wrote for them with BLEU, which measures how many single words (BLEU-1) and word pairs (BLEU-2) overlap with the human captions. The model scored 0.526 and 0.304.
 
-## Artifacts
+<Callout kind="lesson" title="What I took away">This gave me hands-on experience connecting visual representations with sequential language modelling. It also taught me to work with the resources I actually had: when the data wouldn't fit in memory, I changed how it was fed to the model.</Callout>
 
-[Notebook in my Machine-Learning-Projects repository on GitHub](https://github.com/JayThadeshwar/Machine-Learning-Projects/blob/main/ImageCaptioning.ipynb).
+The [notebook is on GitHub](https://github.com/JayThadeshwar/Machine-Learning-Projects/blob/main/ImageCaptioning.ipynb), in my Machine-Learning-Projects repository.

@@ -4,33 +4,37 @@ export interface Props {
   title?: string;
 }
 const { kind = 'note', title } = Astro.props;
-const label = title ?? (kind === 'lesson' ? 'Lesson' : 'Note');
+const label = title ?? (kind === 'lesson' ? 'What I took away' : 'Note');
 ---
 
 <div class:list={['callout', `callout--${kind}`]} role="note" aria-label={label}>
-  <p class="label">{label}</p>
+  <p class="callout-title">{kind === 'lesson' && <span aria-hidden="true">💡 </span>}{label}</p>
   <div class="callout-body"><slot /></div>
 </div>
 
 <style>
   .callout {
-    clear: both;
-    border-left: 2px solid var(--color-ink-3);
-    padding: var(--space-1) 0 var(--space-1) var(--space-5);
-    margin-block: var(--space-6) !important;
+    margin-block: var(--space-7) !important;
+    padding: var(--space-5) var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-raised);
+    border: var(--border-hair);
   }
 
   .callout--lesson {
-    border-left-color: var(--color-signal);
+    background: color-mix(in srgb, var(--pc, var(--c-lime)) 16%, var(--color-bg-raised));
+    border-color: color-mix(in srgb, var(--pc, var(--c-lime)) 40%, transparent);
   }
 
-  .callout--lesson .label {
-    color: var(--color-signal);
+  .callout-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-ink);
   }
 
   .callout-body {
     margin-top: var(--space-2);
-    font-style: italic;
     color: var(--color-ink);
   }
 

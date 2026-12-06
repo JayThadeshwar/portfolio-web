@@ -48,7 +48,7 @@ const { current, counts } = Astro.props;
     text-decoration: none;
     color: var(--color-ink-2);
     border: var(--border-ui);
-    border-radius: var(--radius-1);
+    border-radius: var(--radius-full);
     transition:
       color var(--dur-quick) var(--ease-standard),
       border-color var(--dur-quick) var(--ease-standard);
@@ -56,13 +56,13 @@ const { current, counts } = Astro.props;
 
   a:hover {
     color: var(--color-ink);
-    border-color: var(--color-signal);
+    border-color: var(--color-accent);
   }
 
   a[aria-current='page'] {
     background: var(--color-ink);
     border-color: var(--color-ink);
-    color: var(--color-on-ink);
+    color: var(--color-bg);
   }
 
 </style>

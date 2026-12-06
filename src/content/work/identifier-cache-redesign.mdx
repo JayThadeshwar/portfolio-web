@@ -1,9 +1,9 @@
 ---
-title: Cutting a daily cache to the instruments that are still live
+title: The cache that remembered everything
 seoTitle: "Identifier cache redesign: up to 63% faster"
 code: W1
 summary: >-
-  Every morning, our reference data run loaded every instrument an exchange had ever listed into memory. I redesigned the identifier lookup so it loads only live instruments: 35.3M rows became 1.6M, and parsing time fell by up to 63%.
+  Every morning our reference data run loaded every instrument an exchange had ever listed, including options that expired years ago. I changed the question it asked so it loads only live ones: 35.3M rows became 1.6M, and parsing got up to 63% faster.
 contextLabel: AlphaGrep · 2024–25
 context: AlphaGrep Securities
 period: Dec 2024 – Apr 2025
@@ -14,8 +14,8 @@ metrics:
   - { value: "35.3M → 1.6M", label: rows loaded into the cache (combined US feed), status: measured }
   - { value: "12.0s → 4.2s", label: cache query time (combined US feed), status: measured }
   - { value: "up to 63%", label: faster reference data parsing, status: measured }
-beforeAfter:
-  { label: Rows loaded into the daily cache, before: 35.3, after: 1.6, unit: M rows, status: measured }
+highlight: { value: "up to 63% faster" }
+color: blue
 featured: true
 order: 1
 disclosure: true
@@ -23,54 +23,53 @@ teamProgramme: false
 draft: false
 ---
 
-## Context
+Every instrument the firm can trade, from a stock down to a single option strike, gets a permanent number. Trading and research systems lean on it all day, so it lives by one rule: it must never change.
 
-Every instrument the firm can trade, from a stock to a single option strike, gets a permanent number. Trading and research systems depend on it, so it has one rule above all: it must never change.
+Each morning, the reference data run for an exchange loads that exchange's name-to-number pairs into memory, parses the day's file, and hands out fresh numbers for anything new. Simple enough, until I looked at what "that exchange's pairs" actually meant.
 
-Each morning, the reference data run for an exchange starts by loading that exchange's name-to-number pairs into memory, then looks up every instrument it parses and hands out fresh numbers for new listings. Simple enough, until you look at what "that exchange's pairs" actually meant.
+## Everything an exchange had ever listed
 
-The query that built the cache asked for every instrument whose name started with the exchange's prefix. That is every instrument the exchange had *ever* listed, including options that expired years ago. On our combined US feed it returned 35.3 million rows when about 1.6 million were still relevant. The biggest exchanges took minutes to parse (CME close to ten), much of it in this one step.
+The query behind the cache asked for every instrument whose name started with the exchange's prefix. That sounds harmless until you remember that options expire. It pulled in every instrument the exchange had *ever* listed, including contracts that expired years ago.
 
-The execution plan told the rest of the story. The prefix match ran against a long text name column, and because it matched so many rows, PostgreSQL ignored the index on that column and fell back to a single-threaded sequential scan. The problem wasn't the size of the table. It was the shape of the question we were asking it.
+On our combined US feed, that came to 35.3 million rows, when about 1.6 million were still relevant. The biggest exchanges took minutes to parse, CME close to ten, and much of that time went into this one step.
 
-## My role
+The execution plan filled in the rest. Because the prefix match on a long text name column matched so many rows, PostgreSQL ignored the index and fell back to a single-threaded sequential scan.
 
-I proposed the redesign in December 2024 and talked it through with the reference data team; a teammate then filed it as a tracked piece of work, and it came to me. I built the new table, the historical backfill, the rewritten lookup every exchange parser uses, and the cutover, and I ran the benchmarks and watched the release.
+<PullQuote>The table wasn't too big. We were asking it the wrong question.</PullQuote>
 
-## Constraints
+## Asking a smaller question
 
-- **Numbers can never change**, or downstream systems quietly break.
-- **History is deep.** Existing instruments had no expiry recorded, so I had to recover it from years of daily files across 38 exchange and vendor feeds.
-- **Live services read the table** throughout the day, so I couldn't swap tables out from under them.
-- **Parsers run concurrently**, so the existing handling for insert races had to keep working.
+I proposed a redesign in December 2024 and talked it through with the reference data team. A teammate filed it as tracked work, and it came to me to build. The idea: store the two facts the morning run actually needs. I gave the table explicit exchange and expiry columns, with a composite index on the pair, and changed the cache to ask only for this exchange's live instruments.
 
-## Decisions
+<Why title="Why not keep matching on names?">Two small, explicit columns let the query ask for exactly what the run needs instead of everything the exchange has ever listed.</Why>
 
-<Decision n={1} total={3} decision="Give the table explicit exchange and expiry columns, with a composite index on the two, and filter the cache on them." alternative="Keep finding an exchange’s instruments by prefix matching on the long text name." why="Two small, explicit columns let the query ask for exactly what the run needs: this exchange’s live instruments, not everything it has ever listed." />
+Then "live" needed a definition. My original plan was a lookback of several months, configured per exchange. I ended up somewhere plainer: keep anything with no expiry, or an expiry no more than two weeks before the trade date, the same for every exchange.
 
-<Decision n={2} total={3} decision="Keep instruments with no expiry, or an expiry no more than two weeks before the trade date, using one fixed two-week buffer for every exchange." alternative="A configurable lookback of several months, set per exchange, as originally planned." why="A single short buffer kept the cache small and the logic simple, and it also absorbs small shifts in expiry dates. That let me write expiry once, at insert time, instead of building update-on-change logic." />
+<Why title="Why one short buffer for everyone">It kept the cache small and the logic simple, and it absorbs small shifts in expiry dates. So I could write the expiry once, at insert time, instead of building update-on-change logic.</Why>
 
-<Decision n={3} total={3} decision="Build a new table alongside the original and point the code at it." alternative="Rename the new table into place under the live services." why="Pointing code at a new table was the lower-risk cutover. The original stayed untouched, so live readers were never caught mid-swap." />
+## Digging up years of expiry dates
 
-The backfill read every historical daily file, one exchange at a time because of the volume, and loaded the recovered expiry dates through a staging table. Sources whose names carry a vendor prefix, such as Refinitiv, needed their names corrected first or they would never have matched.
+New columns only help if the old rows have them, and existing instruments had no expiry recorded at all. So I recovered it from years of daily files across 38 exchange and vendor feeds, one exchange at a time because of the volume. Sources with a vendor prefix in their names, such as Refinitiv, needed correcting first or they would never have matched.
 
-In the new lookup, every parser passes an instrument's expiry date when it asks for a number, so new rows arrive complete and no further backfills are needed. `INSERT ... RETURNING` removed a second query per new instrument, and bound parameters replaced SQL built by pasting strings. The change touched the shared lookup, the parser base class and 14 exchange parsers.
+I never wanted to run that backfill again, so I rewrote the shared lookup every exchange parser uses. Each parser now passes an instrument's expiry date when it asks for a number, and new rows arrive complete. The change touched the parser base class and 14 exchange parsers.
 
-<Figure n={1} caption="How the daily run builds its identifier cache, before and after the redesign." />
+<Figure n={1} caption="How the daily run builds its identifier cache, before and after. A generic redrawing; the code is proprietary." />
 
-## Validation
+## Making sure nothing broke
 
-I ran `EXPLAIN ANALYZE` on the old and new queries. On the combined US feed the query went from 12.0 seconds to 4.2 seconds and from 35.3 million rows to 1.6 million, and the plan moved from a single-threaded sequential scan to a parallel scan with two workers.<SidenoteRef n="1" />
+Live services read this table all day, and parsers run concurrently, so the existing handling for insert races had to keep working. The cutover had to be boring.
 
-<Sidenote n="1">The new plan is still a sequential scan, so the composite index isn't what made it fast. The credit goes to the far more selective query and the parallel workers it unlocked.</Sidenote>
+<Why title="Why a new table instead of a swap">I built the new table alongside the original and pointed the code at it, rather than renaming it into place under the live services. The original stayed untouched, so no reader was ever caught mid-swap.</Why>
 
-Insert cost I argued from the index and constraint structure rather than measured. Before deploying, I regenerated reference data for several setups and confirmed that no identifier had changed. It went live on 14 April 2025; I watched a full day of production runs and closed the work two days later with no issues observed.
+Then I measured. With `EXPLAIN ANALYZE` on the combined US feed, the cache query went from 12.0 seconds to 4.2, and from 35.3 million rows to 1.6 million. The plan moved to a parallel scan with two workers. Funnily, it's still a sequential scan: the credit goes to the far more selective query and the parallel workers it unlocked, not the index.
 
-## Outcome
+The rule I cared about most was the first one: numbers never change. Before deploying, I regenerated reference data for several setups and confirmed that no identifier had moved. It went live on 14 April 2025; I watched a full day of production runs and closed the work two days later with no issues observed.
+
+## What changed
 
 <BeforeAfter label="Rows loaded into the daily cache" before={35.3} after={1.6} unit="M rows" status="measured" />
 
-Reference data parsing time, measured on files of similar size with write time excluded:
+Parsing time, on files of similar size with write time excluded:
 
 | Exchange | Before | After | Faster |
 |---|---|---|---|
@@ -83,14 +82,8 @@ Reference data parsing time, measured on files of similar size with write time e
 | OPRA | 5m 00s | 4m 40s | ~6.6% |
 | Brazil | 5m 55s | 5m 35s | ~5.6% |
 
-The biggest gains landed where the design aimed: exchanges with deep option chains and many expired contracts.
+The biggest gains landed where the design aimed: exchanges with deep option chains and lots of expired contracts.
 
-The design is still in use. Our newer reference data codebase reads the same table with the same two-week filter, and later work has built further optimisations on top of it.
+The design is still in use: our newer reference data codebase reads the same table with the same two-week filter, and later work has built on top of it.
 
-## What I learned
-
-I went in thinking about a slow query and came out thinking about data modelling. The fix was storing the two facts the run actually needed, so the database could answer the right question. I now treat data representation and access patterns as one problem.
-
-## Artifacts
-
-Proprietary; no code available. The diagram above is a generic redrawing of the design.
+<Callout kind="lesson" title="What I took away">I went in thinking about a slow query and came out thinking about data modelling. The fix was storing the two facts the run actually needed, so the database could answer the right question. I now treat how data is represented and how it is read as one problem.</Callout>

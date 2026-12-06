@@ -1,50 +1,44 @@
 ---
-import StatusMark from '@/components/ui/StatusMark.astro';
-
-/** Before/after comparison with proportional bars that draw once when scrolled into view. */
+/** Before/after comparison with proportional bars that grow once when scrolled into view. */
 export interface Props {
   label: string;
   before: number;
   after: number;
+  /** Appended as written: "M rows" gives "35.3M rows"; use a leading space for " files". */
   unit: string;
-  status: 'measured' | 'estimated';
-  compact?: boolean;
+  status?: 'measured' | 'estimated';
 }
 
-const { label, before, after, unit, status, compact = false } = Astro.props;
+const { label, before, after, unit } = Astro.props;
 const max = Math.max(before, after) || 1;
-const pct = (v: number) => `${Math.max((v / max) * 100, 0.6)}%`;
-/** Unit is appended as written: "M rows" gives "35.3M rows"; use a leading space for " files". */
+const pct = (v: number) => `${Math.max((v / max) * 100, 1.2)}%`;
 const fmt = (v: number) => `${v.toLocaleString('en-US')}${unit}`;
 ---
 
-<figure class:list={['before-after', { 'before-after--compact': compact }]} data-before-after>
+<figure class="before-after" data-before-after>
   <figcaption class="ba-label">{label}</figcaption>
   <dl class="rows">
     <div class="row">
-      <dt class="label">Before</dt>
+      <dt>Before</dt>
       <dd>
-        <span class="num figures">{fmt(before)}</span>
         <span class="bar" style={`--w: ${pct(before)}`} aria-hidden="true"></span>
+        <span class="num figures">{fmt(before)}</span>
       </dd>
     </div>
     <div class="row">
-      <dt class="label">After</dt>
+      <dt>After</dt>
       <dd>
-        <span class="num figures">{fmt(after)}</span>
         <span class="bar bar--after" style={`--w: ${pct(after)}`} aria-hidden="true"></span>
+        <span class="num figures">{fmt(after)}</span>
       </dd>
     </div>
   </dl>
-  <StatusMark status={status} />
 </figure>
 
 <script>
   const figures = document.querySelectorAll<HTMLElement>('[data-before-after]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !('IntersectionObserver' in window)) {
-    figures.forEach((f) => f.classList.add('is-drawn'));
-  } else {
+  if (!reduced && 'IntersectionObserver' in window) {
     figures.forEach((f) => f.classList.add('will-draw'));
     const io = new IntersectionObserver(
       (entries) => {
@@ -63,70 +57,76 @@ const fmt = (v: number) => `${v.toLocaleString('en-US')}${unit}`;
 
 <style>
   .before-after {
-    margin: 0;
+    margin-block: var(--space-6) !important;
     padding: var(--space-5);
-    border: var(--border-hair);
+    border-radius: var(--radius-lg);
     background: var(--color-bg-raised);
-    font-family: var(--font-ui);
-  }
-
-  .before-after--compact {
-    padding: 0;
-    border: 0;
-    background: none;
   }
 
   .ba-label {
-    font-size: var(--text-sm);
-    color: var(--color-ink-2);
-    margin-bottom: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-ink);
+    margin-bottom: var(--space-4);
   }
 
   .rows {
     display: grid;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
+    gap: var(--space-4);
+    margin: 0;
   }
 
   .row {
     display: grid;
-    grid-template-columns: 4.5rem 1fr;
+    grid-template-columns: 4rem 1fr;
     align-items: center;
     gap: var(--space-3);
   }
 
+  dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+
   dd {
     margin: 0;
-    display: grid;
-    gap: var(--space-1);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
   }
 
   .num {
-    font-family: var(--font-mono);
-    font-size: var(--text-ui);
-    font-weight: 500;
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 700;
     color: var(--color-ink);
   }
 
   .bar {
     display: block;
-    height: 6px;
+    height: 14px;
     width: var(--w);
-    background: var(--color-ink-3);
+    border-radius: var(--radius-full);
+    background: var(--color-rule-strong);
     transform-origin: left;
   }
 
   .bar--after {
-    background: var(--color-signal);
+    background: var(--pc, var(--c-lime));
   }
 
   .will-draw .bar {
     transform: scaleX(0);
-    transition: transform var(--dur-slow) var(--ease-enter);
+    transition: transform 900ms var(--ease-enter);
   }
 
   .will-draw .bar--after {
-    transition-delay: 120ms;
+    transition-delay: 160ms;
   }
 
   .will-draw.is-drawn .bar {

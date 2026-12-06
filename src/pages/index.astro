@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import AnnotatedHero from '@/components/home/AnnotatedHero.astro';
+import Hero from '@/components/home/Hero.astro';
 import RangeIndex from '@/components/home/RangeIndex.astro';
 import SectionHeader from '@/components/ui/SectionHeader.astro';
-import FeaturedCaseCard from '@/components/lists/FeaturedCaseCard.astro';
+import CardGrid from '@/components/lists/CardGrid.astro';
+import ProjectCard from '@/components/lists/ProjectCard.astro';
 import PostListItem from '@/components/lists/PostListItem.astro';
 import { getPosts, getProjects, getWork } from '@/lib/content';
 import { intro, site, socials } from '@/data/site';
@@ -13,7 +14,7 @@ const work = await getWork();
 const projects = await getProjects();
 const posts = (await getPosts()).slice(0, 3);
 
-// Featured: one AlphaGrep case study first, then featured projects, so the first three are not all finance.
+// Featured: one AlphaGrep case study, then featured projects, so the first three are not all finance.
 const featured = [
   ...work.filter((w) => w.data.featured).slice(0, 1),
   ...projects.filter((p) => p.data.featured).slice(0, 2),
@@ -35,19 +36,39 @@ const person = {
   sameAs: socials.map((s) => s.href),
 };
 
-const website = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: site.name,
-  url: site.url,
-};
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url };
+let n = 0;
+const num = () => String(++n).padStart(2, '0');
 ---
 
 <BaseLayout type="profile" jsonLd={[person, website]}>
-  <AnnotatedHero hasPosts={posts.length > 0} />
+  <Hero />
+
+  {
+    featured.length > 0 && (
+      <section class="container section" aria-labelledby="work-title">
+        <SectionHeader
+          number={num()}
+          label="Selected work"
+          heading="A few things I’m proud of"
+          id="work-title"
+          link={{ href: '/work/', label: 'All work' }}
+        />
+        <div data-reveal>
+          <CardGrid>
+            {featured.map((entry) => (
+              <li>
+                <ProjectCard entry={entry} />
+              </li>
+            ))}
+          </CardGrid>
+        </div>
+      </section>
+    )
+  }
 
   <section class="container section" aria-labelledby="range-title">
-    <SectionHeader number="01" label="Range" id="range-title" />
+    <SectionHeader number={num()} label="Range" heading="Not just finance" id="range-title" />
     <div class="intro" data-reveal>
       {intro.map((p) => <p>{p}</p>)}
     </div>
@@ -55,22 +76,15 @@ const website = {
   </section>
 
   {
-    featured.length > 0 && (
-      <section class="container section" aria-labelledby="work-title">
-        <SectionHeader number="02" label="Selected work" id="work-title" link={{ href: '/work/', label: 'All work' }} />
-        <div data-reveal>
-          {featured.map((entry) => (
-            <FeaturedCaseCard entry={entry} />
-          ))}
-        </div>
-      </section>
-    )
-  }
-
-  {
     posts.length >= 2 && (
       <section class="container section" aria-labelledby="writing-title">
-        <SectionHeader number="03" label="Writing" id="writing-title" link={{ href: '/writing/', label: 'All writing' }} />
+        <SectionHeader
+          number={num()}
+          label="Writing"
+          heading="Notes from the build"
+          id="writing-title"
+          link={{ href: '/writing/', label: 'All writing' }}
+        />
         <div data-reveal>
           {posts.map((post) => (
             <PostListItem post={post} />
@@ -81,10 +95,10 @@ const website = {
   }
 
   <section class="container section" aria-labelledby="about-title">
-    <SectionHeader number={posts.length >= 2 ? '04' : '03'} label="About" id="about-title" />
+    <SectionHeader number={num()} label="About" heading="A little about me" id="about-title" />
     <div class="about" data-reveal>
       <p>{story[0]}</p>
-      <a class="arrow-link" href="/about/">More about me <span aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="/about/">More about me <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </BaseLayout>
@@ -95,17 +109,10 @@ const website = {
   }
 
   .intro {
-    display: grid;
-    gap: var(--space-4);
-    max-width: var(--measure);
-    margin-bottom: var(--space-7);
-    font-family: var(--font-text);
+    max-width: 60ch;
+    margin-bottom: var(--space-6);
     font-size: var(--text-lg);
-    line-height: 1.55;
-    color: var(--color-ink);
-  }
-
-  .intro p + p {
+    line-height: 1.65;
     color: var(--color-ink-2);
   }
 
@@ -113,9 +120,9 @@ const website = {
     display: grid;
     gap: var(--space-5);
     justify-items: start;
-    max-width: var(--measure);
-    font-family: var(--font-text);
+    max-width: 62ch;
     font-size: var(--text-lg);
-    line-height: 1.55;
+    line-height: 1.7;
+    color: var(--color-ink-2);
   }
 </style>

@@ -31,28 +31,18 @@ export const nav = [
 ] as const;
 
 export const hero = {
-  label: 'Data Engineer · Software · AI/ML',
-  /** The statement is assembled from segments so annotations stay in the copy, not in markup. */
+  hello: 'hi, I’m Jay 👋',
+  /** Headline segments; `mark` adds a highlighter stroke behind the words. */
   segments: [
     { text: 'From building systems that handle ' },
-    { text: 'terabytes of data', note: 1 },
-    { text: ' to delivering user-centric apps that ' },
-    { text: 'improve everyday lives', note: 2 },
-    { text: ', I thrive at the intersection of data, software, and social impact.' },
-  ] as Array<{ text: string; note?: number }>,
-  notes: [
-    {
-      n: 1,
-      text: 'At AlphaGrep, I architect Prefect workflows to deliver real-time market data into the hands of traders and manage reference data across 40+ global exchanges.',
-    },
-    {
-      n: 2,
-      text: 'My vernacular learning tool, MESA, built with my team, won Smart India Hackathon 2022.',
-    },
-  ],
+    { text: 'terabytes of data', mark: 'blue' },
+    { text: ' to creating apps that ' },
+    { text: 'improve everyday lives', mark: 'coral' },
+    { text: ', I thrive where data, software and social impact meet.' },
+  ] as Array<{ text: string; mark?: 'blue' | 'coral' }>,
+  sub: 'I’m a data engineer at AlphaGrep in Mumbai, where I architect the Prefect workflows that put real-time market data in traders’ hands. Before finance, I built CRMs, learning tools, a virtual chemistry lab and even a chess engine.',
 } as const;
 
 export const intro = [
-  'I’ve been navigating the dynamic world of data and tech, crafting solutions that make an impact. As a Data Engineer at AlphaGrep, I architect Prefect workflows to deliver real-time market data into the hands of traders and manage reference data across 40+ global exchanges.',
-  'But my journey didn’t begin in finance. It began with a desire to solve. Over time, I’ve built solutions across industries, each with a story of its own:',
+  'But my journey didn’t begin in finance. It began with a simple urge to solve problems for whoever was in front of me, and over the years that took me into very different worlds, each with a story of its own:',
 ] as const;

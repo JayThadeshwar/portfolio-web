@@ -1,0 +1,31 @@
+---
+/** One memorable line from the story, set large in the project's colour. */
+---
+
+<figure class="pull">
+  <blockquote><slot /></blockquote>
+</figure>
+
+<style>
+  .pull {
+    margin-block: var(--space-7) !important;
+    padding-left: var(--space-5);
+    border-left: 4px solid var(--pc, var(--color-accent));
+  }
+
+  blockquote {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-ink);
+    font-style: normal;
+    border: 0;
+    padding: 0;
+  }
+
+  blockquote :global(p) {
+    margin: 0;
+  }
+</style>

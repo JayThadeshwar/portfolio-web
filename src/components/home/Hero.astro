@@ -1,0 +1,136 @@
+---
+import Portrait from '@/components/ui/Portrait.astro';
+import TimelineTape from './TimelineTape.astro';
+import { hero, site } from '@/data/site';
+---
+
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="hero-grid">
+    <div class="hero-main">
+      <p class="hello rise" style="--i: 0">{hero.hello}</p>
+      <h1 id="hero-title" class="headline rise" style="--i: 1">
+        <span class="visually-hidden">{site.name}, {site.role}. </span>
+        {
+          hero.segments.map((s) =>
+            s.mark ? <span class:list={['mark', `mark--${s.mark}`]}>{s.text}</span> : s.text,
+          )
+        }
+      </h1>
+      <p class="sub rise" style="--i: 2">{hero.sub}</p>
+      <p class="cta rise" style="--i: 3">
+        <a class="btn btn--primary" href="/work/">See my work <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href={`mailto:${site.email}`}>Say hello</a>
+      </p>
+    </div>
+    <div class="hero-portrait">
+      <Portrait size="hero" loading="eager" glow />
+    </div>
+  </div>
+
+  <TimelineTape />
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(var(--space-6), 6vw, var(--space-9));
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: var(--space-7);
+    align-items: center;
+  }
+
+  @media (min-width: 56.25em) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+  }
+
+  .hero-portrait {
+    max-width: 22rem;
+    width: 72%;
+    justify-self: center;
+    order: -1;
+  }
+
+  @media (min-width: 37.5em) {
+    .hero-portrait {
+      width: 52%;
+    }
+  }
+
+  @media (min-width: 56.25em) {
+    .hero-portrait {
+      order: 0;
+      width: 100%;
+      justify-self: end;
+    }
+  }
+
+  .hello {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .headline {
+    margin-top: var(--space-4);
+    font-size: var(--text-hero);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: var(--tracking-display);
+    font-variation-settings: 'opsz' 96;
+    max-width: 22ch;
+  }
+
+  .sub {
+    margin-top: var(--space-5);
+    font-size: var(--text-lg);
+    line-height: 1.65;
+    color: var(--color-ink-2);
+    max-width: 54ch;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise var(--dur-slow) var(--ease-enter) both;
+      animation-delay: calc(var(--i, 0) * var(--stagger) + 60ms);
+    }
+
+    .hero-portrait {
+      animation: pop 800ms var(--ease-enter) 220ms both;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96) rotate(-1.5deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

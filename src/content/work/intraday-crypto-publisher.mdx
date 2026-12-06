@@ -1,9 +1,9 @@
 ---
-title: Publishing crypto instruments on the day they're listed
+title: The instruments that showed up a day late
 seoTitle: "Intraday crypto reference data publisher"
 code: W3
 summary: >-
-  Crypto exchanges list new instruments mid-session, but our reference data was built once a day, so they stayed invisible to trading until the next morning. I built a service that publishes them within the day, kept it running through upstream changes, and handed it on to a teammate who extended it.
+  Crypto exchanges list new instruments mid-session, but our reference data was built once a day, so trading couldn't see them until the next morning. I built a service that publishes them within the trading day, kept it running through upstream surprises, and handed it to a teammate who extended it.
 contextLabel: AlphaGrep · 2024–26
 context: AlphaGrep Securities
 period: Jul 2024 – present
@@ -13,6 +13,8 @@ stack: [Python, asyncio, WebSocket, REST, Protobuf, Prefect, systemd]
 metrics:
   - { value: "Same day", label: new listings reach trading (was next morning) }
   - { value: "3", label: exchanges now publishing through it }
+highlight: { value: "same-day listings" }
+color: violet
 featured: false
 order: 3
 disclosure: true
@@ -20,48 +22,46 @@ teamProgramme: false
 draft: false
 ---
 
-## Context
+Our reference data was built on a quiet assumption: once a day is enough. Each exchange gets one run, and trading systems load the result at start-up.
 
-Reference data is built once a day per exchange, and trading systems load it at start-up. Crypto exchanges break that model: Deribit lists new option strikes and combinations during the trading day, and they're tradable immediately. With a once-a-day file, those instruments stayed invisible to our trading systems until the next morning.
+Crypto exchanges don't work that way. Deribit lists new option strikes and combinations during the trading day, and they are tradable straight away. With a once-a-day file, those instruments stayed invisible to our trading systems until the next morning.
 
-## My role
+## A plan that had to wait
 
-I framed the problem in July 2024, wrote the design document, built the service and took it to production with the infrastructure team on 9 April 2025. I've owned it since. My first plan polled files and diffed them; it then sat blocked for months while the platform it needed didn't exist yet. In early 2025, other engineers proposed a better approach in a team discussion: listen to the exchange's WebSocket and publish straight onto the firm's internal real-time messaging platform. I designed and built the service around that idea. The messaging platform itself was built by other teams.
+I framed the problem in July 2024 and wrote the design document. My first plan was modest: poll the files, diff them, and publish whatever was new. It then sat blocked for months, because the platform it needed didn't exist yet.
 
-## Constraints
+The turn came in early 2025. In a team discussion, other engineers proposed a better approach: listen to the exchange's WebSocket and publish new instruments straight onto the firm's internal real-time messaging platform. That platform was built by other teams. I took the idea, designed the service around it and built it.
 
-- **Intraday and daily records must agree.** Tomorrow's file can't contradict what trading saw today.
-- **Bursts can't stall the feed.** The exchange's socket has to keep being read while records are built and published.
-- **The service restarts daily** around the reference data run, and updates arriving during the restart must not be lost.
+## Three things it couldn't get wrong
 
-## Decisions
+The first was agreement. Whatever trading saw during the day, tomorrow's file couldn't contradict it.
 
-<Decision n={1} total={3} decision="Normalise each new instrument with the same parser class the daily batch uses." alternative="A separate, lighter parser for the intraday path." why="An intraday record is then exactly what the next day’s file will contain. Two parsers would eventually disagree; one parser can’t." />
+<Why title="Why reuse the daily parser">Each new instrument is normalised by the same parser class the daily batch uses, so an intraday record is exactly what the next day's file will contain. Two parsers would eventually disagree; one parser can't.</Why>
 
-<Decision n={2} total={3} decision="Publish a full snapshot of the day’s instruments at start-up, then only the changes." alternative="Publish changes only." why="A subscriber that connects late still sees the complete universe, not just whatever happened to change after it joined." />
+The second was late arrivals. A subscriber that connects halfway through the day shouldn't see only whatever happened to change after it joined.
 
-<Decision n={3} total={3} decision="Collect the intraday additions and merge them into the daily record once, at end of day." alternative="Republish whole reference data files each time something changes." why="Deribit updates often, so repeated full republishing is mostly redundant. One merge at the end of the day keeps the record complete without missing updates." />
+<Why title="Why a snapshot first">At start-up the service publishes a full snapshot of the day's instruments, then only the changes. A late subscriber still sees the complete universe.</Why>
 
-Under the hood it's a long-running asynchronous Python service. The WebSocket only sends an instrument's name and state, so the service fetches the full definition over REST. A bounded queue keeps bursts from blocking the socket, and each field is published as a typed key from a catalogue of 28 field codes.
+The third was the daily restart. The service restarts around the reference data run, and updates arriving in that window couldn't be lost. They wait in a queue, and at end of day the intraday additions are merged into the daily record once. I chose that over republishing whole reference data files every time something changed: Deribit updates often, so repeated full republishing would be mostly redundant, and one merge keeps the record complete without missing updates.
 
-<Figure n={1} caption="Snapshot at start of day, live changes through the day, one merge at end of day." />
+## What's inside
 
-## Validation
+Under the hood it's a long-running asynchronous Python service. The WebSocket only sends an instrument's name and state, so the service fetches the full definition over REST. A bounded queue keeps bursts from blocking the socket, so the feed keeps being read while records are built and published. Each field goes out as a typed key from a catalogue of 28 field codes.
 
-I built a test subscriber that registers for every callback and decodes each key, and used it to verify publishing end to end with the infrastructure team. The service then ran for a day on a test publisher before going live.
+<Figure n={1} caption="Snapshot at start of day, live changes through the day, one merge at end of day. A generic redrawing; the code is proprietary." />
 
-## Outcome
+To check it end to end, I wrote a test subscriber that registers for every callback and decodes each key, and used it with the infrastructure team. The service ran for a day on a test publisher, and on 9 April 2025 we took it to production together. New instruments now reach trading systems within the trading day instead of the next morning.
 
-New instruments now reach trading systems within the day instead of the next morning.
+## Keeping it alive
 
-After a production incident was linked to the service in May 2025, I added alerts, a heartbeat, supervised restarts and log backups, and wrote a troubleshooting runbook for DevOps. Twice, upstream changed without warning: once when a library the service depended on was moved, and once when Deribit replaced its instrument lifecycle states, which silently stopped new instruments being published. Each time I had it restored within a day.
+Shipping it turned out to be the halfway point. In May 2025 a production incident was linked to the service. I added alerts, a heartbeat, supervised restarts and log backups, and wrote a troubleshooting runbook for DevOps.
 
-I walked a teammate through the design and the reasoning behind each choice. The teammate later extended the setup to Binance and Bitget, writing a shared base class that runs on my publisher service and follows its design.
+Upstream also changed without warning, twice. Once, a library the service depended on was moved. The other time, Deribit replaced its instrument lifecycle states, which silently stopped new instruments from being published. Each time I had it restored within a day.
 
-## What I learned
+<PullQuote>A service isn't done when it runs. It's done when someone else can keep it running.</PullQuote>
 
-Ownership covers operation and handover, not just implementation. A service isn't done when it runs: it needs alerts, supervision, and a runbook someone else can follow.
+## Handing it on
 
-## Artifacts
+I've owned the service since it went live. I walked a teammate through the design and the reasoning behind each choice. They later extended the setup to Binance and Bitget, writing a shared base class that runs on my publisher service and follows its design. It now publishes for three exchanges.
 
-Proprietary; no code available. The diagram above is a generic redrawing of the design.
+<Callout kind="lesson" title="What I took away">Ownership covers operation and handover, not just implementation. Working code was only part of it; the alerts, the supervision and a runbook someone else can follow are what keep a service alive after you.</Callout>

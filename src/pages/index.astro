@@ -1,0 +1,121 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnnotatedHero from '@/components/home/AnnotatedHero.astro';
+import RangeIndex from '@/components/home/RangeIndex.astro';
+import SectionHeader from '@/components/ui/SectionHeader.astro';
+import FeaturedCaseCard from '@/components/lists/FeaturedCaseCard.astro';
+import PostListItem from '@/components/lists/PostListItem.astro';
+import { getPosts, getProjects, getWork } from '@/lib/content';
+import { intro, site, socials } from '@/data/site';
+import { story } from '@/data/about';
+
+const work = await getWork();
+const projects = await getProjects();
+const posts = (await getPosts()).slice(0, 3);
+
+// Featured: one AlphaGrep case study first, then featured projects, so the first three are not all finance.
+const featured = [
+  ...work.filter((w) => w.data.featured).slice(0, 1),
+  ...projects.filter((p) => p.data.featured).slice(0, 2),
+];
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  jobTitle: site.role,
+  email: `mailto:${site.email}`,
+  worksFor: { '@type': 'Organization', name: 'AlphaGrep Securities' },
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Dwarkadas J. Sanghvi College of Engineering' },
+    { '@type': 'EducationalOrganization', name: 'Shri Bhagubhai Mafatlal Polytechnic' },
+  ],
+  address: { '@type': 'PostalAddress', addressLocality: 'Mumbai', addressCountry: 'IN' },
+  sameAs: socials.map((s) => s.href),
+};
+
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: site.url,
+};
+---
+
+<BaseLayout type="profile" jsonLd={[person, website]}>
+  <AnnotatedHero />
+
+  <section class="container section" aria-labelledby="range-title">
+    <SectionHeader number="01" label="Range" id="range-title" />
+    <div class="intro" data-reveal>
+      {intro.map((p) => <p>{p}</p>)}
+    </div>
+    <RangeIndex />
+  </section>
+
+  {
+    featured.length > 0 && (
+      <section class="container section" aria-labelledby="work-title">
+        <SectionHeader number="02" label="Selected work" id="work-title" link={{ href: '/work', label: 'All work' }} />
+        <div data-reveal>
+          {featured.map((entry) => (
+            <FeaturedCaseCard entry={entry} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    posts.length >= 2 && (
+      <section class="container section" aria-labelledby="writing-title">
+        <SectionHeader number="03" label="Writing" id="writing-title" link={{ href: '/writing', label: 'All writing' }} />
+        <div data-reveal>
+          {posts.map((post) => (
+            <PostListItem post={post} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="container section" aria-labelledby="about-title">
+    <SectionHeader number={posts.length >= 2 ? '04' : '03'} label="About" id="about-title" />
+    <div class="about" data-reveal>
+      <p>{story[0]}</p>
+      <a class="arrow-link" href="/about">More about me <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section {
+    margin-top: var(--space-section);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-4);
+    max-width: var(--measure);
+    margin-bottom: var(--space-7);
+    font-family: var(--font-text);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+
+  .intro p + p {
+    color: var(--color-ink-2);
+  }
+
+  .about {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    max-width: var(--measure);
+    font-family: var(--font-text);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+  }
+</style>

@@ -1,0 +1,12 @@
+---
+import WritingIndex from '@/components/lists/WritingIndex.astro';
+import { streams, type Stream } from '@/content.config';
+
+export function getStaticPaths() {
+  return streams.map((stream) => ({ params: { stream } }));
+}
+
+const stream = Astro.params.stream as Stream;
+---
+
+<WritingIndex stream={stream} />

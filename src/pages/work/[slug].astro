@@ -1,0 +1,21 @@
+---
+import { render } from 'astro:content';
+import CaseStudyLayout from '@/layouts/CaseStudyLayout.astro';
+import { mdxComponents } from '@/components/case-study/mdx-components';
+import { getWork } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getWork();
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, prev: entries[i - 1], next: entries[i + 1] },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<CaseStudyLayout entry={entry} headings={headings} prev={prev} next={next}>
+  <Content components={mdxComponents} />
+</CaseStudyLayout>

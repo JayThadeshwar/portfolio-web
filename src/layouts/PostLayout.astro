@@ -1,0 +1,170 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '@/components/case-study/TableOfContents.astro';
+import { formatDate, readingTime, streamLabels, type Post } from '@/lib/content';
+import type { MarkdownHeading } from 'astro';
+
+export interface Props {
+  post: Post;
+  headings: MarkdownHeading[];
+  next?: Post;
+}
+const { post, headings, next } = Astro.props;
+const { data } = post;
+const minutes = readingTime(post.body);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.date.toISOString(),
+  ...(data.updated && { dateModified: data.updated.toISOString() }),
+  author: { '@type': 'Person', name: 'Jay Thadeshwar', url: 'https://jay-thadeshwar.tech' },
+  mainEntityOfPage: new URL(`/writing/${post.id}`, Astro.site).toString(),
+};
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  type="article"
+  publishedTime={data.date}
+  modifiedTime={data.updated}
+  noindex={data.draft}
+  jsonLd={[article]}
+>
+  <article class="container post">
+    <header class="post-header">
+      <nav aria-label="Breadcrumb">
+        <a class="arrow-link back" href="/writing"><span aria-hidden="true">←</span> Writing</a>
+      </nav>
+      <p class="label kicker figures">
+        <a href={`/writing/stream/${data.stream}`}>{streamLabels[data.stream]}</a> · {minutes} min read
+        {data.draft && <span class="draft"> · Draft</span>}
+      </p>
+      <h1 class="title">{data.title}</h1>
+      <p class="label figures date">
+        <time datetime={iso(data.date)}>{formatDate(data.date)}</time>
+        {
+          data.updated && (
+            <>
+              {' '}
+              · Updated <time datetime={iso(data.updated)}>{formatDate(data.updated)}</time>
+            </>
+          )
+        }
+      </p>
+      <p class="lede">{data.description}</p>
+    </header>
+
+    <div class="editorial-body">
+      <TableOfContents headings={headings} />
+      <div class="prose">
+        <slot />
+      </div>
+    </div>
+
+    <footer class="post-footer no-print">
+      {
+        next && (
+          <a class="next" href={`/writing/${next.id}`}>
+            <span class="label">Next post</span>
+            <span class="next-title">{next.data.title}</span>
+          </a>
+        )
+      }
+      <a class="arrow-link" href="/rss.xml">Subscribe via RSS <span aria-hidden="true">→</span></a>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post {
+    padding-top: var(--space-6);
+  }
+
+  .back {
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .kicker {
+    margin-top: var(--space-6);
+  }
+
+  .kicker a {
+    text-decoration: none;
+    color: var(--color-signal);
+  }
+
+  .draft {
+    color: var(--color-caution);
+  }
+
+  .title {
+    margin-top: var(--space-4);
+    font-family: var(--font-display);
+    font-size: var(--text-4xl);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    max-width: 22ch;
+  }
+
+  .date {
+    margin-top: var(--space-4);
+  }
+
+  .lede {
+    margin-top: var(--space-5);
+    padding-bottom: var(--space-6);
+    border-bottom: var(--border-hair);
+  }
+
+  .editorial-body {
+    --margin-col: 15rem;
+    --margin-gap: 3rem;
+    margin-top: var(--space-7);
+  }
+
+  @media (min-width: 70em) {
+    .editorial-body {
+      max-width: calc(var(--measure) + var(--margin-col) + var(--margin-gap));
+      padding-right: calc(var(--margin-col) + var(--margin-gap));
+    }
+  }
+
+  .editorial-body::after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+
+  .post-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: var(--border-hair);
+  }
+
+  .next {
+    display: grid;
+    gap: var(--space-1);
+    text-decoration: none;
+  }
+
+  .next-title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+  }
+
+  .next:hover .next-title {
+    color: var(--color-signal);
+  }
+</style>

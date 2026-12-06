@@ -1,0 +1,135 @@
+---
+import StatusMark from '@/components/ui/StatusMark.astro';
+
+/** Before/after comparison with proportional bars that draw once when scrolled into view. */
+export interface Props {
+  label: string;
+  before: number;
+  after: number;
+  unit: string;
+  status: 'measured' | 'estimated';
+  compact?: boolean;
+}
+
+const { label, before, after, unit, status, compact = false } = Astro.props;
+const max = Math.max(before, after) || 1;
+const pct = (v: number) => `${Math.max((v / max) * 100, 0.6)}%`;
+/** Unit is appended as written: "M rows" gives "35.3M rows"; use a leading space for " files". */
+const fmt = (v: number) => `${v.toLocaleString('en-US')}${unit}`;
+---
+
+<figure class:list={['before-after', { 'before-after--compact': compact }]} data-before-after>
+  <figcaption class="ba-label">{label}</figcaption>
+  <dl class="rows">
+    <div class="row">
+      <dt class="label">Before</dt>
+      <dd>
+        <span class="num figures">{fmt(before)}</span>
+        <span class="bar" style={`--w: ${pct(before)}`} aria-hidden="true"></span>
+      </dd>
+    </div>
+    <div class="row">
+      <dt class="label">After</dt>
+      <dd>
+        <span class="num figures">{fmt(after)}</span>
+        <span class="bar bar--after" style={`--w: ${pct(after)}`} aria-hidden="true"></span>
+      </dd>
+    </div>
+  </dl>
+  <StatusMark status={status} />
+</figure>
+
+<script>
+  const figures = document.querySelectorAll<HTMLElement>('[data-before-after]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced || !('IntersectionObserver' in window)) {
+    figures.forEach((f) => f.classList.add('is-drawn'));
+  } else {
+    figures.forEach((f) => f.classList.add('will-draw'));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-drawn');
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.4 },
+    );
+    figures.forEach((f) => io.observe(f));
+  }
+</script>
+
+<style>
+  .before-after {
+    margin: 0;
+    padding: var(--space-5);
+    border: var(--border-hair);
+    background: var(--color-bg-raised);
+    font-family: var(--font-ui);
+  }
+
+  .before-after--compact {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .ba-label {
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .rows {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  dd {
+    margin: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .bar {
+    display: block;
+    height: 6px;
+    width: var(--w);
+    background: var(--color-ink-3);
+    transform-origin: left;
+  }
+
+  .bar--after {
+    background: var(--color-signal);
+  }
+
+  .will-draw .bar {
+    transform: scaleX(0);
+    transition: transform var(--dur-slow) var(--ease-enter);
+  }
+
+  .will-draw .bar--after {
+    transition-delay: 120ms;
+  }
+
+  .will-draw.is-drawn .bar {
+    transform: scaleX(1);
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import IndexLayout from '@/layouts/IndexLayout.astro';
+import PostListItem from './PostListItem.astro';
+import StreamFilter from './StreamFilter.astro';
+import { streams, type Stream } from '@/content.config';
+import { getPosts, streamLabels } from '@/lib/content';
+
+/** Shared body for /writing and /writing/stream/<stream>. */
+export interface Props {
+  stream?: Stream;
+}
+const { stream } = Astro.props;
+const all = await getPosts();
+const posts = stream ? all.filter((p) => p.data.stream === stream) : all;
+const counts = Object.fromEntries(streams.map((s) => [s, all.filter((p) => p.data.stream === s).length])) as Record<
+  Stream,
+  number
+>;
+const heading = stream ? streamLabels[stream] : 'Writing';
+const description = stream
+  ? `Writing by Jay Thadeshwar on ${streamLabels[stream].toLowerCase()}.`
+  : 'Writing by Jay Thadeshwar on data engineering, ML and AI, CS fundamentals and systems, and career.';
+---
+
+<IndexLayout
+  title={stream ? `${heading} · Writing` : 'Writing'}
+  description={description}
+  heading={heading}
+  intro="Notes on data engineering, machine learning, systems, and the path so far."
+>
+  <Fragment slot="rail">
+    <div class="rail-extra">
+      <StreamFilter current={stream} counts={counts} />
+      <a class="arrow-link rss" href="/rss.xml">RSS feed <span aria-hidden="true">↗</span></a>
+    </div>
+  </Fragment>
+
+  {
+    posts.length > 0 ? (
+      <ul role="list">
+        {posts.map((post) => (
+          <li>
+            <PostListItem post={post} headingLevel="h2" />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="empty">
+        <p class="label">Nothing here yet</p>
+        <p class="empty-text">
+          {stream
+            ? `No posts on ${streamLabels[stream].toLowerCase()} yet.`
+            : 'The first posts are being written. Subscribe to the RSS feed to hear when they land.'}
+        </p>
+        {stream && (
+          <a class="arrow-link" href="/writing">
+            All writing <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    )
+  }
+</IndexLayout>
+
+<style>
+  .rail-extra {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    margin-top: var(--space-6);
+  }
+
+  .rss {
+    font-size: var(--text-sm);
+  }
+
+  .empty {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    padding-top: var(--space-4);
+    border-top: var(--border-hair);
+  }
+
+  .empty-text {
+    font-family: var(--font-text);
+    font-size: var(--text-lg);
+    color: var(--color-ink-2);
+    max-width: 48ch;
+  }
+</style>

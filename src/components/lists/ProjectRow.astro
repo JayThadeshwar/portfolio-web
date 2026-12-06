@@ -1,0 +1,78 @@
+---
+import type { ArchiveItem } from '@/data/archive';
+
+/** Archive row: year · title · description · stack · link (design-spec §5.4). */
+export interface Props {
+  item: ArchiveItem;
+}
+const { item } = Astro.props;
+---
+
+<li class="row">
+  <span class="year label figures">{item.year}</span>
+  <div class="main">
+    <h3 class="title">
+      {
+        item.href ? (
+          <a href={item.href} rel="noopener">
+            {item.title}
+            <span class="arrow" aria-hidden="true">↗</span>
+            <span class="visually-hidden"> (on GitHub)</span>
+          </a>
+        ) : (
+          item.title
+        )
+      }
+    </h3>
+    <p class="desc">{item.description}</p>
+  </div>
+  <p class="stack label">{item.stack.join(' · ')}</p>
+</li>
+
+<style>
+  .row {
+    display: grid;
+    gap: var(--space-1) var(--gutter);
+    padding-block: var(--space-4);
+    border-top: var(--border-hair);
+  }
+
+  @media (min-width: 56.25em) {
+    .row {
+      grid-template-columns: 5.5rem 1fr 11rem;
+      align-items: baseline;
+    }
+
+    .stack {
+      text-align: right;
+    }
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 500;
+  }
+
+  .title a {
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    color: var(--color-signal);
+  }
+
+  .arrow {
+    margin-left: 0.3em;
+    font-family: var(--font-ui);
+    font-size: 0.75em;
+    color: var(--color-ink-3);
+  }
+
+  .desc {
+    margin-top: var(--space-1);
+    color: var(--color-ink-2);
+    font-size: var(--text-ui);
+    max-width: 60ch;
+  }
+</style>

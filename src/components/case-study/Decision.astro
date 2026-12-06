@@ -1,0 +1,83 @@
+---
+/** Decision block: what was chosen, the alternative considered, and why (design-spec §5.3). */
+export interface Props {
+  n?: number;
+  total?: number;
+  decision: string;
+  alternative: string;
+  why: string;
+}
+const { n, total, decision, alternative, why } = Astro.props;
+---
+
+<section class="decision" aria-label={n ? `Decision ${n}${total ? ` of ${total}` : ''}` : 'Decision'}>
+  {
+    n && (
+      <p class="label head figures" aria-hidden="true">
+        Decision {n}
+        {total ? ` of ${total}` : ''}
+      </p>
+    )
+  }
+  <dl>
+    <div class="row">
+      <dt class="label">Decision</dt>
+      <dd class="chosen">{decision}</dd>
+    </div>
+    <div class="row">
+      <dt class="label">Alternative</dt>
+      <dd>{alternative}</dd>
+    </div>
+    <div class="row">
+      <dt class="label">Why</dt>
+      <dd>{why}</dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .decision {
+    border: var(--border-ui);
+    background: var(--color-bg-raised);
+    margin-block: var(--space-5);
+  }
+
+  .head {
+    padding: var(--space-2) var(--space-4);
+    border-bottom: var(--border-hair);
+    color: var(--color-signal);
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .row + .row {
+    border-top: var(--border-hair);
+  }
+
+  @media (min-width: 37.5em) {
+    .row {
+      grid-template-columns: 8.5rem 1fr;
+      align-items: baseline;
+    }
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+
+  .chosen {
+    color: var(--color-ink);
+  }
+</style>

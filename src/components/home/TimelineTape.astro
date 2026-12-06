@@ -1,0 +1,266 @@
+---
+import { milestones, timelineStart } from '@/data/timeline';
+
+const end = Math.max(new Date().getFullYear(), ...milestones.map((m) => m.year));
+const span = end - timelineStart;
+const years = Array.from({ length: span + 1 }, (_, i) => timelineStart + i);
+const pos = (year: number) => `${((year - timelineStart) / span) * 100}%`;
+const latest = milestones[milestones.length - 1];
+---
+
+<div class="tape no-print" data-tape>
+  <h2 class="visually-hidden">Timeline</h2>
+  <div class="track" aria-hidden="true">
+    {years.map((y) => <span class="tick" style={`--x: ${pos(y)}`} />)}
+    <span class="now" style={`--x: ${pos(end)}`}></span>
+  </div>
+  <ol class="milestones" role="list">
+    {
+      milestones.map((m) => (
+        <li
+          class:list={['milestone', { 'is-latest': m === latest }]}
+          style={`--x: ${pos(m.year)}`}
+          tabindex="0"
+          data-milestone
+        >
+          <span class="year figures">{m.year}</span>
+          <span class="name">{m.label}</span>
+          <span class="detail">{m.detail}</span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  // Arrow keys move between milestones (roving focus); Home/End jump to the ends.
+  document.querySelectorAll<HTMLElement>('[data-tape]').forEach((tape) => {
+    const items = Array.from(tape.querySelectorAll<HTMLElement>('[data-milestone]'));
+    items.forEach((item, index) => {
+      item.tabIndex = index === 0 ? 0 : -1;
+      item.addEventListener('keydown', (event) => {
+        const keys: Record<string, number> = {
+          ArrowRight: index + 1,
+          ArrowDown: index + 1,
+          ArrowLeft: index - 1,
+          ArrowUp: index - 1,
+          Home: 0,
+          End: items.length - 1,
+        };
+        const target = keys[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        const next = items[Math.max(0, Math.min(items.length - 1, target))];
+        items.forEach((el) => (el.tabIndex = -1));
+        next.tabIndex = 0;
+        next.focus();
+      });
+    });
+  });
+</script>
+
+<style>
+  .tape {
+    margin-top: var(--space-8);
+  }
+
+  .track {
+    display: none;
+  }
+
+  /* Small screens: vertical list, details always visible. */
+  .milestones {
+    display: grid;
+    gap: var(--space-3);
+    border-left: var(--border-hair);
+    padding-left: var(--space-4);
+  }
+
+  .milestone {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5em 1fr;
+    column-gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .milestone::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--space-4) - 4px);
+    top: 0.45em;
+    width: 7px;
+    height: 1px;
+    background: var(--color-rule-strong);
+  }
+
+  .milestone.is-latest::before {
+    width: 8px;
+    height: 8px;
+    left: calc(-1 * var(--space-4) - 4.5px);
+    top: 0.3em;
+    border-radius: 50%;
+    background: var(--color-signal);
+  }
+
+  .year {
+    font-family: var(--font-mono);
+    color: var(--color-ink-3);
+  }
+
+  .name {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .detail {
+    grid-column: 2;
+    color: var(--color-ink-2);
+  }
+
+  /* Wide screens: horizontal tape with ticks; details appear on hover or focus. */
+  @media (min-width: 56.25em) {
+    .tape {
+      position: relative;
+      padding-top: var(--space-7);
+    }
+
+    .track {
+      display: block;
+      position: relative;
+      height: 1px;
+      background: var(--color-rule-strong);
+      margin-inline: var(--space-2);
+    }
+
+    .tick {
+      position: absolute;
+      left: var(--x);
+      top: -4px;
+      width: 1px;
+      height: 9px;
+      background: var(--color-rule-strong);
+    }
+
+    .now {
+      position: absolute;
+      left: var(--x);
+      top: -4px;
+      width: 9px;
+      height: 9px;
+      margin-left: -4px;
+      border-radius: 50%;
+      background: var(--color-signal);
+    }
+
+    .milestones {
+      position: relative;
+      display: block;
+      height: 4.5rem;
+      border-left: 0;
+      padding-left: 0;
+      margin-inline: var(--space-2);
+    }
+
+    .milestone {
+      position: absolute;
+      left: var(--x);
+      top: 0;
+      display: block;
+      padding-top: var(--space-3);
+      transform: translateX(-1px);
+      white-space: nowrap;
+      outline-offset: 4px;
+    }
+
+    .milestone::before {
+      left: 0;
+      top: -14px;
+      width: 1px;
+      height: 22px;
+      background: var(--color-ink-2);
+    }
+
+    .milestone.is-latest {
+      transform: translateX(-100%);
+      text-align: right;
+    }
+
+    .milestone.is-latest::before {
+      left: auto;
+      right: 0;
+      top: -14px;
+      width: 1px;
+      height: 22px;
+      border-radius: 0;
+      background: var(--color-signal);
+    }
+
+    .year,
+    .name {
+      display: block;
+    }
+
+    .year {
+      font-size: var(--text-label);
+    }
+
+    .name {
+      font-size: var(--text-sm);
+    }
+
+    .detail {
+      position: absolute;
+      bottom: calc(100% + 1.75rem);
+      left: 0;
+      width: max-content;
+      max-width: 22rem;
+      white-space: normal;
+      padding: var(--space-2) var(--space-3);
+      background: var(--color-bg-raised);
+      border: var(--border-ui);
+      font-size: var(--text-sm);
+      color: var(--color-ink);
+      /* Kept in the accessibility tree (no visibility:hidden) so screen readers read every detail. */
+      opacity: 0;
+      transform: translateY(4px);
+      transition:
+        opacity var(--dur-quick) var(--ease-standard),
+        transform var(--dur-quick) var(--ease-standard);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .milestone.is-latest .detail {
+      left: auto;
+      right: 0;
+      text-align: left;
+    }
+
+    .milestone:hover .detail,
+    .milestone:focus-visible .detail {
+      opacity: 1;
+      transform: none;
+    }
+
+    .milestone:hover .name,
+    .milestone:focus-visible .name {
+      color: var(--color-signal);
+    }
+  }
+
+  @media (min-width: 56.25em) and (prefers-reduced-motion: no-preference) {
+    .now {
+      animation: pulse 1.2s var(--ease-standard) 900ms 1;
+    }
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 60%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+</style>

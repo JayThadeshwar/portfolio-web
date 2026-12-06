@@ -1,0 +1,70 @@
+---
+import { formatMonth, readingTime, streamLabels, type Post } from '@/lib/content';
+
+export interface Props {
+  post: Post;
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+const minutes = readingTime(post.body);
+---
+
+<article class="post-item">
+  <p class="meta label figures">
+    <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatMonth(post.data.date)}</time>
+    <span class="stream">{streamLabels[post.data.stream]}</span>
+  </p>
+  <div class="main">
+    <Heading class="title"><a href={`/writing/${post.id}`}>{post.data.title}</a></Heading>
+    <p class="desc">{post.data.description}</p>
+  </div>
+  <p class="time label figures">{minutes} min</p>
+</article>
+
+<style>
+  .post-item {
+    display: grid;
+    gap: var(--space-2) var(--gutter);
+    padding-block: var(--space-5);
+    border-top: var(--border-hair);
+  }
+
+  @media (min-width: 37.5em) {
+    .post-item {
+      grid-template-columns: 11rem 1fr auto;
+      align-items: baseline;
+    }
+  }
+
+  .meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .stream {
+    color: var(--color-ink-2);
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: 1.25;
+  }
+
+  .title a {
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+  }
+
+  .desc {
+    margin-top: var(--space-2);
+    color: var(--color-ink-2);
+    max-width: 60ch;
+  }
+</style>

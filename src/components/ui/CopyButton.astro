@@ -1,0 +1,74 @@
+---
+/** Copies `value` to the clipboard. Hidden until JS is available; announces the result politely. */
+export interface Props {
+  value: string;
+  label?: string;
+}
+const { value, label = 'Copy' } = Astro.props;
+---
+
+<span class="copy" data-copy>
+  <button class="copy-button" type="button" data-copy-value={value} hidden>
+    <span data-copy-label>{label}</span>
+    <span class="visually-hidden"> {value}</span>
+  </button>
+  <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+</span>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((wrapper) => {
+    const button = wrapper.querySelector<HTMLButtonElement>('button');
+    const label = wrapper.querySelector<HTMLElement>('[data-copy-label]');
+    const status = wrapper.querySelector<HTMLElement>('[data-copy-status]');
+    if (!button || !label || !status) return;
+    const original = label.textContent ?? 'Copy';
+    let timer: number | undefined;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const text = button.dataset.copyValue ?? '';
+      try {
+        // Clipboard API needs a secure context (HTTPS or localhost); otherwise fall through to the message.
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+        await navigator.clipboard.writeText(text);
+        label.textContent = 'Copied';
+        status.textContent = 'Copied to clipboard';
+      } catch {
+        label.textContent = 'Copy failed';
+        status.textContent = 'Could not copy. Select the address and copy it manually.';
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        label.textContent = original;
+        status.textContent = '';
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  .copy-button {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    border: var(--border-ui);
+    border-radius: var(--radius-1);
+    padding: var(--space-2) var(--space-3);
+    min-height: 32px;
+    transition:
+      color var(--dur-quick) var(--ease-standard),
+      border-color var(--dur-quick) var(--ease-standard);
+  }
+
+  .copy-button[hidden] {
+    display: none;
+  }
+
+  .copy-button:hover {
+    color: var(--color-ink);
+    border-color: var(--color-signal);
+  }
+</style>

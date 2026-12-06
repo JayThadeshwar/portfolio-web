@@ -1,0 +1,166 @@
+---
+import { rangeItems } from '@/data/range';
+
+/** "Solutions across industries" as an index table (design-spec §5.3 RangeIndex). */
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+---
+
+<div class="range" data-reveal>
+  <table>
+    <caption class="visually-hidden">Work by domain</caption>
+    <thead>
+      <tr>
+        <th scope="col">Domain</th>
+        <th scope="col">Work</th>
+        <th scope="col" class="year-col">Year</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rangeItems.map((item) => (
+          <tr class:list={{ 'has-link': !!item.href }}>
+            <td class="domain label">{item.domain}</td>
+            <td class="work">
+              {item.href ? (
+                <a
+                  class="title"
+                  href={item.href}
+                  rel={isExternal(item.href) ? 'noopener' : undefined}
+                >
+                  {item.title}
+                  <span class="arrow" aria-hidden="true">
+                    {isExternal(item.href) ? '↗' : '→'}
+                  </span>
+                </a>
+              ) : (
+                <span class="title">{item.title}</span>
+              )}
+              <span class="desc">{item.description}</span>
+            </td>
+            <td class="year label figures">{item.years}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .range {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    padding: 0 var(--space-4) var(--space-2) 0;
+    border-bottom: var(--border-ui);
+  }
+
+  td {
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    border-bottom: var(--border-hair);
+    vertical-align: baseline;
+  }
+
+  .year-col,
+  .year {
+    text-align: right;
+    padding-right: 0;
+    white-space: nowrap;
+  }
+
+  .domain {
+    width: 11rem;
+    white-space: nowrap;
+    transition: color var(--dur-quick) var(--ease-standard);
+  }
+
+  tr:hover .domain {
+    color: var(--color-signal);
+  }
+
+  .title {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  a.title:hover {
+    color: var(--color-signal);
+  }
+
+  .arrow {
+    display: inline-block;
+    margin-left: 0.3em;
+    font-family: var(--font-ui);
+    font-size: 0.75em;
+    color: var(--color-ink-3);
+    transition: transform var(--dur-quick) var(--ease-standard);
+  }
+
+  a.title:hover .arrow {
+    transform: translateX(3px);
+    color: var(--color-signal);
+  }
+
+  .desc {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-ui);
+    color: var(--color-ink-2);
+    max-width: 60ch;
+  }
+
+  /* Small screens: stack each row (domain above work), keep it a table for assistive tech. */
+  @media (max-width: 37.49em) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      padding-block: var(--space-4);
+      border-bottom: var(--border-hair);
+    }
+
+    td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+
+    .domain {
+      grid-column: 1;
+      grid-row: 1;
+      width: auto;
+    }
+
+    .year {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .work {
+      grid-column: 1 / -1;
+      margin-top: var(--space-2);
+    }
+  }
+</style>

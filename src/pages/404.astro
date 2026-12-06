@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { nav } from '@/data/site';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist." noindex>
+  <div class="container not-found">
+    <p class="label figures">404</p>
+    <h1 class="page-title">This page doesn’t exist.</h1>
+    <p class="lede">It may have moved, or the link may be mistyped. These pages do exist:</p>
+    <ul role="list">
+      <li><a class="arrow-link" href="/">Home <span aria-hidden="true">→</span></a></li>
+      {
+        nav.map((item) => (
+          <li>
+            <a class="arrow-link" href={item.href}>
+              {item.label} <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-top: clamp(var(--space-8), 10vw, var(--space-10));
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+</style>

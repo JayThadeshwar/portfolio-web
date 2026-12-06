@@ -1,0 +1,298 @@
+---
+import { nav, site } from '@/data/site';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class="site-header no-print" data-site-header>
+  <div class="container bar">
+    <a class="wordmark" href="/" aria-label={`${site.name}, home`}>{site.name}</a>
+
+    <nav class="nav" aria-label="Main">
+      <ul role="list">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <ThemeToggle />
+      <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" data-menu-open hidden>
+        Menu
+      </button>
+    </div>
+  </div>
+
+  <dialog class="mobile-menu" id="mobile-menu" aria-label="Menu" data-menu>
+    <div class="container menu-inner">
+      <div class="menu-top">
+        <span class="label">Menu</span>
+        <button class="menu-close" type="button" data-menu-close>Close</button>
+      </div>
+      <nav aria-label="Main, mobile">
+        <ul role="list">
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </dialog>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-menu]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+
+  // Mobile menu: a native modal dialog gives focus trapping and Esc to close.
+  if (dialog && openBtn && typeof dialog.showModal === 'function') {
+    openBtn.hidden = false;
+    header?.classList.add('has-menu');
+    openBtn.addEventListener('click', () => {
+      dialog.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+    });
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      openBtn.setAttribute('aria-expanded', 'false');
+      openBtn.focus();
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
+  // Hide the header when scrolling down, show it when scrolling up.
+  if (header) {
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      const y = window.scrollY;
+      header.classList.toggle('is-scrolled', y > 8);
+      const goingDown = y > lastY && y > 160;
+      header.classList.toggle('is-hidden', goingDown && !header.contains(document.activeElement));
+      lastY = y;
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(update);
+          ticking = true;
+        }
+      },
+      { passive: true },
+    );
+    header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+    update();
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid transparent;
+    transition:
+      transform var(--dur-base) var(--ease-standard),
+      border-color var(--dur-quick) var(--ease-standard);
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--color-rule);
+  }
+
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    min-height: var(--header-height);
+    padding-block: var(--space-2);
+  }
+
+  .wordmark {
+    font-family: var(--font-ui);
+    font-weight: 500;
+    font-size: var(--text-ui);
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+  }
+
+  .nav a,
+  .mobile-menu a {
+    text-decoration: none;
+    color: var(--color-ink-2);
+    position: relative;
+  }
+
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-ui);
+  }
+
+  .nav a:hover,
+  .nav a[aria-current='page'] {
+    color: var(--color-ink);
+  }
+
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    height: 2px;
+    background: var(--color-signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-quick) var(--ease-standard);
+  }
+
+  .nav a:hover::after,
+  .nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .menu-button,
+  .menu-close {
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .menu-button[hidden] {
+    display: none;
+  }
+
+  /* Small screens: with JS, the inline nav is replaced by the menu dialog. Without JS, the nav wraps below. */
+  @media (max-width: 37.49em) {
+    .bar {
+      flex-wrap: wrap;
+    }
+
+    .nav {
+      order: 3;
+      width: 100%;
+    }
+
+    .has-menu .nav {
+      display: none;
+    }
+  }
+
+  @media (min-width: 37.5em) {
+    .menu-button {
+      display: none;
+    }
+
+    .nav {
+      margin-left: auto;
+    }
+  }
+
+  .mobile-menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+
+  .mobile-menu::backdrop {
+    background: var(--color-bg);
+  }
+
+  .menu-inner {
+    padding-block: var(--space-3) var(--space-8);
+  }
+
+  .menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-height);
+    border-bottom: var(--border-hair);
+    margin-bottom: var(--space-6);
+  }
+
+  .mobile-menu ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .mobile-menu a {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  .mobile-menu a[aria-current='page'] {
+    color: var(--color-signal);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu[open] {
+      animation: menu-in var(--dur-base) var(--ease-enter);
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

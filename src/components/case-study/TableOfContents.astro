@@ -1,0 +1,79 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+/** "On this page" list built from h2 headings. Floats into the margin on wide screens. */
+export interface Props {
+  headings: MarkdownHeading[];
+}
+const items = Astro.props.headings.filter((h) => h.depth === 2);
+---
+
+{
+  items.length > 1 && (
+    <nav class="toc no-print" aria-labelledby="toc-title">
+      <details open>
+        <summary id="toc-title" class="label">On this page</summary>
+        <ol role="list">
+          {items.map((h) => (
+            <li>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </nav>
+  )
+}
+
+<style>
+  .toc {
+    margin-bottom: var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-hair);
+    font-family: var(--font-ui);
+  }
+
+  summary {
+    cursor: pointer;
+    min-height: 24px;
+    list-style-position: outside;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 2px;
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-signal);
+  }
+
+  @media (min-width: 70em) {
+    .toc {
+      float: right;
+      clear: right;
+      width: var(--margin-col);
+      margin: 0 calc(-1 * (var(--margin-col) + var(--margin-gap))) var(--space-7) 0;
+      padding: 0;
+      border: 0;
+    }
+
+    summary {
+      list-style: none;
+      pointer-events: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+  }
+</style>

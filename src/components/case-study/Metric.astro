@@ -1,0 +1,46 @@
+---
+import StatusMark from '@/components/ui/StatusMark.astro';
+
+export interface Props {
+  value: string;
+  label: string;
+  status?: 'measured' | 'estimated';
+  compact?: boolean;
+}
+const { value, label, status, compact = false } = Astro.props;
+---
+
+<div class:list={['metric', { 'metric--compact': compact }]}>
+  <p class="value figures">{value}</p>
+  <p class="metric-label">{label}</p>
+  {status && <StatusMark status={status} />}
+</div>
+
+<style>
+  .metric {
+    padding: var(--space-4);
+    border: var(--border-hair);
+    background: var(--color-bg-raised);
+    display: grid;
+    gap: var(--space-1);
+    align-content: start;
+  }
+
+  .value {
+    font-family: var(--font-mono);
+    font-size: var(--text-metric);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--color-ink);
+  }
+
+  .metric--compact .value {
+    font-size: var(--text-xl);
+  }
+
+  .metric-label {
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+</style>

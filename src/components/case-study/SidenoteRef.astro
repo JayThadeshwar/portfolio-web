@@ -1,0 +1,28 @@
+---
+/** Superscript marker linking to a <Sidenote> with the same `n` on the page. */
+export interface Props {
+  n: string | number;
+}
+const { n } = Astro.props;
+---
+
+<sup class="sn-ref"><a href={`#sn-${n}`} id={`snref-${n}`} aria-describedby={`sn-${n}`}><span class="visually-hidden">Note </span>{n}</a></sup>
+
+<style>
+  .sn-ref {
+    font-family: var(--font-mono);
+    font-size: 0.68em;
+    line-height: 0;
+    margin-left: 0.1em;
+  }
+
+  .sn-ref a {
+    color: var(--color-signal);
+    text-decoration: none;
+    padding-inline: 0.1em;
+  }
+
+  .sn-ref a:hover {
+    text-decoration: underline;
+  }
+</style>

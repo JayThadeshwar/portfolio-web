@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '@/layouts/PostLayout.astro';
+import { mdxComponents } from '@/components/case-study/mdx-components';
+
+export async function getStaticPaths() {
+  // Drafts get a page only in dev (marked noindex); production builds skip them.
+  const posts = (await getCollection('posts', (p) => import.meta.env.DEV || !p.data.draft)).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, next: posts[i + 1] },
+  }));
+}
+
+const { post, next } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<PostLayout post={post} headings={headings} next={next}>
+  <Content components={mdxComponents} />
+</PostLayout>

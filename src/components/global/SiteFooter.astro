@@ -1,0 +1,108 @@
+---
+import CopyButton from '@/components/ui/CopyButton.astro';
+import { site, socials } from '@/data/site';
+
+const updated = new Date();
+const updatedLabel = updated.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+---
+
+<footer class="site-footer no-print">
+  <div class="container">
+    <p class="invite">Write to me</p>
+    <p class="email">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <CopyButton value={site.email} label="Copy" />
+    </p>
+
+    <div class="meta">
+      <nav aria-label="Elsewhere">
+        <ul role="list" class="links">
+          {
+            socials.map((s) => (
+              <li>
+                <a href={s.href} rel="me noopener">
+                  {s.label}
+                </a>
+              </li>
+            ))
+          }
+          <li><a href="/rss.xml">RSS</a></li>
+          <li><a href="/resume">Resume</a></li>
+        </ul>
+      </nav>
+      <p class="label figures">
+        Updated <time datetime={updated.toISOString().slice(0, 10)}>{updatedLabel}</time>
+      </p>
+    </div>
+
+    <p class="colophon">
+      Set in Newsreader, Inter and JetBrains Mono. Built with Astro. © {updated.getFullYear()}&nbsp;{site.name}.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-section);
+    border-top: var(--border-hair);
+    padding-block: var(--space-8) var(--space-6);
+  }
+
+  .invite {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+  }
+
+  .email a {
+    overflow-wrap: anywhere;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: var(--border-hair);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-ink-2);
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+  }
+
+  .colophon {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-ink-3);
+  }
+</style>

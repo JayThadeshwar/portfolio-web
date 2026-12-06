@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+/**
+ * Diagram or screenshot frame with a mono caption. Without `src` it renders the diagram
+ * placeholder (design-spec §5.3) until the real diagram is drawn.
+ */
+export interface Props {
+  n?: number;
+  caption: string;
+  src?: ImageMetadata;
+  alt?: string;
+  /** Text equivalent for diagrams (shown under a "Describe this diagram" toggle). */
+  description?: string;
+}
+const { n, caption, src, alt = '', description } = Astro.props;
+---
+
+<figure class="figure">
+  <div class:list={['frame', { 'frame--placeholder': !src }]}>
+    {
+      src ? (
+        <Image src={src} alt={alt} widths={[640, 960, 1440]} sizes="(min-width: 70em) 60rem, 100vw" />
+      ) : (
+        <div class="placeholder" aria-hidden="true">
+          <svg viewBox="0 0 320 120" class="nodes" preserveAspectRatio="xMidYMid meet">
+            <rect x="12" y="44" width="72" height="32" />
+            <rect x="124" y="44" width="72" height="32" />
+            <rect x="236" y="44" width="72" height="32" />
+            <path d="M84 60h40M196 60h40" />
+          </svg>
+          <span class="label">Diagram in preparation</span>
+        </div>
+      )
+    }
+  </div>
+  <figcaption>
+    {n && <span class="label figures">Fig. {n}</span>}
+    <span class="caption">{caption}</span>
+  </figcaption>
+  {
+    description && (
+      <details class="describe">
+        <summary>Describe this diagram</summary>
+        <p>{description}</p>
+      </details>
+    )
+  }
+</figure>
+
+<style>
+  .figure {
+    clear: both;
+    margin-block: var(--space-7) !important;
+  }
+
+  @media (min-width: 70em) {
+    .figure {
+      margin-right: calc(-1 * (var(--margin-col) + var(--margin-gap)) * 0.5) !important;
+    }
+  }
+
+  .frame {
+    border: var(--border-hair);
+    background: var(--color-bg-raised);
+    overflow: hidden;
+  }
+
+  .frame :global(img) {
+    width: 100%;
+  }
+
+  .frame--placeholder {
+    aspect-ratio: 16 / 9;
+    background-image:
+      linear-gradient(var(--color-rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+  }
+
+  .placeholder {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--space-4);
+    height: 100%;
+  }
+
+  .nodes {
+    width: min(70%, 28rem);
+    fill: var(--color-bg-raised);
+    stroke: var(--color-rule-strong);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 4;
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+    margin-top: var(--space-3);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  figcaption .label {
+    color: var(--color-ink-3);
+  }
+
+  .describe {
+    margin-top: var(--space-2);
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+  }
+
+  .describe summary {
+    cursor: pointer;
+    min-height: 24px;
+  }
+</style>

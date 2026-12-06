@@ -1,5 +1,6 @@
 ---
 title: Cutting a daily cache to the instruments that are still live
+seoTitle: "Identifier cache redesign: up to 63% faster"
 code: W1
 summary: >-
   Every morning, our reference data run loaded every instrument an exchange had ever listed into memory. I redesigned the identifier lookup so it loads only live instruments: 35.3M rows became 1.6M, and parsing time fell by up to 63%.
@@ -10,8 +11,8 @@ role: Proposed the design; built the backfill, the new lookup and the cutover
 team: Reference data team
 stack: [Python, PostgreSQL, SQLAlchemy]
 metrics:
-  - { value: "35.3M → 1.6M", label: rows loaded into the cache (largest feed), status: measured }
-  - { value: "12.0s → 4.2s", label: cache query time, status: measured }
+  - { value: "35.3M → 1.6M", label: rows loaded into the cache (combined US feed), status: measured }
+  - { value: "12.0s → 4.2s", label: cache query time (combined US feed), status: measured }
   - { value: "up to 63%", label: faster reference data parsing, status: measured }
 beforeAfter:
   { label: Rows loaded into the daily cache, before: 35.3, after: 1.6, unit: M rows, status: measured }
@@ -28,7 +29,7 @@ Every instrument the firm can trade, from a stock to a single option strike, get
 
 Each morning, the reference data run for an exchange starts by loading that exchange's name-to-number pairs into memory, then looks up every instrument it parses and hands out fresh numbers for new listings. Simple enough, until you look at what "that exchange's pairs" actually meant.
 
-The query that built the cache asked for every instrument whose name started with the exchange's prefix. That is every instrument the exchange had *ever* listed, including options that expired years ago. On our largest combined US feed it returned 35.3 million rows when about 1.6 million were still relevant. The biggest exchanges took minutes to parse (CME close to ten), much of it in this one step.
+The query that built the cache asked for every instrument whose name started with the exchange's prefix. That is every instrument the exchange had *ever* listed, including options that expired years ago. On our combined US feed it returned 35.3 million rows when about 1.6 million were still relevant. The biggest exchanges took minutes to parse (CME close to ten), much of it in this one step.
 
 The execution plan told the rest of the story. The prefix match ran against a long text name column, and because it matched so many rows, PostgreSQL ignored the index on that column and fell back to a single-threaded sequential scan. The problem wasn't the size of the table. It was the shape of the question we were asking it.
 
@@ -59,7 +60,7 @@ In the new lookup, every parser passes an instrument's expiry date when it asks 
 
 ## Validation
 
-I ran `EXPLAIN ANALYZE` on the old and new queries. On the largest feed the query went from 12.0 seconds to 4.2 seconds and from 35.3 million rows to 1.6 million, and the plan moved from a single-threaded sequential scan to a parallel scan with two workers.<SidenoteRef n="1" />
+I ran `EXPLAIN ANALYZE` on the old and new queries. On the combined US feed the query went from 12.0 seconds to 4.2 seconds and from 35.3 million rows to 1.6 million, and the plan moved from a single-threaded sequential scan to a parallel scan with two workers.<SidenoteRef n="1" />
 
 <Sidenote n="1">The new plan is still a sequential scan, so the composite index isn't what made it fast. The credit goes to the far more selective query and the parallel workers it unlocked.</Sidenote>
 

@@ -45,7 +45,7 @@ We were a team of three. I built the machine learning pipeline and the entire Dj
 
 <Decision n={3} total={3} decision="Give rejected candidates an explanation with a written reason and areas to improve, alongside the recruiter’s view." alternative="Explanations for recruiters only, as an auditing tool." why="The people most in the dark are the rejected applicants, and the study we built on showed they want to know what to change." />
 
-Under the hood, resumes were cleaned and turned into TF-IDF vectors (a way of weighting words by how distinctive they are). A K-nearest-neighbours classifier sorted each resume into one of 25 job categories, trained on a public dataset of labelled resumes, and cosine similarity ranked candidates against each job description. SHAP (SHapley Additive exPlanations) then attributed each decision to the parts of the resume that drove it, and the app showed it as a bar chart: candidates saw their own, recruiters saw it per candidate alongside a summary plot.
+Under the hood, resumes were cleaned and turned into TF-IDF vectors (a way of weighting words by how distinctive they are). A K-nearest-neighbours classifier sorted each resume into one of 25 job categories, trained on a public dataset of labelled resumes, and cosine similarity ranked candidates against each job description. SHAP (SHapley Additive exPlanations) then attributed each decision to the parts of the resume that drove it. The app presented these explanations as bar charts: candidates saw their own, recruiters saw them per candidate alongside a summary plot.
 
 The trade-off in Decision 2 is the heart of the project.<SidenoteRef n="1" /> KernelExplainer's generality is exactly what makes it expensive: knowing nothing about the model, it learns the model's behaviour by asking it about many slightly altered versions of the same resume. The cost grows with the number of features, so cutting from 1,500 to about ten paid off twice, once in speed and once in clarity.
 
@@ -69,4 +69,4 @@ It also showed me the gap between a model that makes decisions and a system peop
 
 ## Artifacts
 
-The code isn't public. The backend lives in a private repository.
+The code isn't public.

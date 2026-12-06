@@ -19,7 +19,7 @@ export const archive: ArchiveItem[] = [
   {
     year: '2021',
     title: 'Car price prediction',
-    description: 'Regression models predicting used-car prices.',
+    description: 'A random forest regression model predicting used-car prices.',
     stack: ['Python', 'scikit-learn'],
     href: 'https://github.com/JayThadeshwar/Machine-Learning-Projects/blob/main/CarPricePrediction.ipynb',
   },

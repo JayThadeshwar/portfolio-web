@@ -1,0 +1,57 @@
+---
+title: IVCRM, a CRM backend for field sales teams
+code: P5
+summary: >-
+  For my diploma capstone, my team of three built a CRM for IV Consultancy Services to manage field sales teams. I designed the database and wrote the whole Spring Boot backend, rebuilt it properly after code reviews, and worked around an Android limit on call recording.
+contextLabel: IV Consultancy · 2019–20
+context: IV Consultancy Services (diploma capstone, SBMP)
+period: Dec 2019 – Sep 2020
+role: Designed the database; wrote the entire backend and integrated the mobile app
+team: Team of three
+stack: [Java, Spring Boot, PostgreSQL, Flutter, REST]
+links:
+  - { label: Source code, href: "https://github.com/JayThadeshwar/IVCRM" }
+featured: false
+order: 5
+disclosure: false
+teamProgramme: false
+draft: false
+---
+
+## Context
+
+Businesses with field sales teams need to know where their executives are, which clients and enquiries they're handling, and how they're performing. For my final-year diploma capstone, my team of three partnered with IV Consultancy Services to build a customer relationship management (CRM) system the company planned to sell to such businesses. Owners manage companies, branches, products and staff; field executives manage clients, enquiries and tickets from a mobile app, with map tracking, reports and notifications.
+
+## My role
+
+Over ten months, I conceptualised the modules, designed the PostgreSQL database, wrote the entire backend in Java and Spring Boot, and integrated it with our Flutter mobile app. A teammate designed the app's screens. The backend grew to 35 REST controllers, with PostgreSQL stored procedures underneath.
+
+## Constraints
+
+- **Requirements kept changing** as the business refined what it wanted.
+- **The platform drew hard lines.** Android doesn't let ordinary apps record the other side of a phone call.
+- **It had to be maintainable by others.** The company would own the code after us.
+
+## Decisions
+
+<Decision n={1} total={2} decision="Rebuild the affected endpoints around the Model View Controller pattern, with responsibilities separated across layers." alternative="Keep patching endpoints that had business logic for several master data tables mixed directly into them." why="Every requirement change rippled through the mixed-up code. Weekly code reviews with the company’s senior engineers taught me MVC and how to separate responsibilities so the code stays maintainable." />
+
+<Decision n={2} total={2} decision="Ship one-way call recording that captures the executive’s side, only for calls with registered client numbers." alternative="Keep chasing two-way recording, which Android doesn’t allow ordinary apps to do." why="The company wanted recordings for quality control, to hear how executives spoke with clients. The executive’s side met that need." />
+
+The call recording problem took real digging. I tried Flutter plugins, then native Android code through platform channels, and both captured only the microphone. So I asked on Stack Overflow. That question has since passed 13,000 views and earned a gold “Famous Question” badge, a sign of how many developers had hit the same wall.
+
+## Validation
+
+The weekly code reviews with the company's senior engineers were the main check on the work, and they're what prompted the rebuild.
+
+## Outcome
+
+We handed the complete codebase over to IV Consultancy. The company's director certified that the project “was developed with industry norms and using the appropriate design patterns.” I don't know whether the company went on to deploy it.
+
+## What I learned
+
+Plan the architecture before writing code, and write it for the next developer who has to maintain and extend it. The call recording episode taught me something different: when the platform limits what's possible, look past the requested feature to the business goal behind it.
+
+## Artifacts
+
+[Source code on GitHub](https://github.com/JayThadeshwar/IVCRM).

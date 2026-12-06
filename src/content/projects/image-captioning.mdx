@@ -1,0 +1,60 @@
+---
+title: Teaching a model to describe a photo
+code: P3
+summary: >-
+  For my computer vision course, I built an image captioning model that pairs a pre-trained VGG16 image encoder with an LSTM language model. Trained on Flickr8k within tight memory limits, it reached BLEU-1 0.526 and BLEU-2 0.304 on held-out images.
+contextLabel: DJSCE coursework · B.Tech
+context: DJSCE, Image Analysis and Computer Vision course
+period: B.Tech, Semester VI coursework
+role: Individual project
+team: Solo
+stack: [Python, Keras, TensorFlow, VGG16, LSTM, NumPy]
+metrics:
+  - { value: "0.526", label: BLEU-1 on held-out images, status: measured }
+  - { value: "0.304", label: BLEU-2 on held-out images, status: measured }
+  - { value: "5.22 → 2.19", label: training loss over 20 epochs, status: measured }
+links:
+  - { label: Notebook on GitHub, href: "https://github.com/JayThadeshwar/Machine-Learning-Projects" }
+featured: false
+order: 3
+disclosure: false
+teamProgramme: false
+draft: false
+---
+
+## Context
+
+Show a person a photo and they'll describe it in a sentence without thinking. For a model, that sentence needs two very different skills: seeing what's in the image, and producing language one word at a time. I built this for my Image Analysis and Computer Vision course to explore how visual features can guide language generation.
+
+## My role
+
+This was a solo project: data preparation, model, training and evaluation.
+
+## Constraints
+
+- **Small dataset.** Flickr8k has 8,091 images, each with five human-written captions (40,455 in total).
+- **Limited memory.** Expanding every caption into word-by-word training sequences produced far more data than fit in memory at once.
+
+## Decisions
+
+<Decision n={1} total={2} decision="Use VGG16, pre-trained on ImageNet, as the image encoder, with its final classification layer removed." alternative="Train an image encoder from scratch on Flickr8k." why="Transfer learning let the model start from visual features already learned on a far larger dataset, leaving the captioning data to teach the language side." />
+
+<Decision n={2} total={2} decision="Stream training batches through a data generator." alternative="Build every training sequence up front and hold it all in memory." why="The full set of sequences exceeded available memory. A generator builds each batch on demand, so training fits on modest hardware." />
+
+The model has two branches. VGG16 turns each image into a 4,096-number feature vector, compressed to 256. On the language side, an embedding layer and a 256-unit LSTM encode the words so far. The two are added together and passed through a dense layer to predict the next word from a vocabulary of 8,485 tokens. Captions were lowercased, stripped of special characters and wrapped in start and end markers, up to 35 words long. I trained with categorical cross-entropy and the Adam optimiser.
+
+## Validation
+
+I held out 10% of the images for testing and scored the generated captions with BLEU, which measures how many single words (BLEU-1) and word pairs (BLEU-2) overlap with the human captions.
+
+## Outcome
+
+Over 20 epochs, training loss fell from 5.22 to 2.19. On the held-out images, the model scored **BLEU-1 0.526** and **BLEU-2 0.304**.
+
+## What I learned
+
+This project gave me practical experience connecting visual representations with sequential language modelling. It also taught me to adapt training to the resources I actually had: when the data wouldn't fit in memory, I changed how it was fed to the model.
+
+## Artifacts
+
+[Notebook in my Machine-Learning-Projects repository on GitHub](https://github.com/JayThadeshwar/Machine-Learning-Projects/blob/main/ImageCaptioning.ipynb).

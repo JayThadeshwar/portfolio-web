@@ -1,0 +1,60 @@
+---
+title: A virtual chemistry lab for students cut off from real ones
+code: P4
+summary: >-
+  When pandemic school closures shut students out of science labs, I led a team of three at C-DAC building a Class 9 experiment on how electricity conducts through acids and bases. Reviews pushed me to rebuild it around the student, as a state-driven experiment.
+contextLabel: C-DAC · 2021
+context: Centre for Development of Advanced Computing (C-DAC), Mumbai
+period: May 2021 – Sep 2021
+role: Lead developer; built about 90% of the application
+team: Team of three
+stack: [React, JavaScript, Material-UI, Framer Motion, React Router, Netlify]
+links:
+  - { label: Source code, href: "https://github.com/JayThadeshwar/Cdac-Exp" }
+  - { label: Live demo, href: "https://conduction-of-electricity-through-acids-and-bases.netlify.app/" }
+featured: false
+order: 4
+disclosure: false
+teamProgramme: false
+draft: false
+---
+
+## Context
+
+In 2021, pandemic school closures cut students off from science laboratories. C-DAC, a government research organisation, set out to put virtual experiments online for schools, and student teams each took one experiment. Ours was a Class 9 chemistry experiment: test which solutions conduct electricity by wiring up a circuit and watching whether a bulb lights.
+
+## My role
+
+I was lead developer in a team of three, guided by Dr. M. Sasikumar, Executive Director of C-DAC Mumbai, and our faculty mentors. I built about 90% of the application: the circuit simulation, the chemical animations, the experiment logic, routing and integration. My teammates built the home page and the end-of-experiment quiz.
+
+## Constraints
+
+- **The user is a Class 9 student** with limited lab experience.
+- **The chemistry has to be right**: the acids (hydrochloric and sulphuric) conduct and light the bulb; glucose and alcohol don't.
+- **Wiring needs precision**, and dragging small connections on a tiny screen is frustrating.
+
+## Decisions
+
+<Decision n={1} total={3} decision="Rebuild the experiment around one central state that coordinates every animation and advances only when each step is done correctly." alternative="My first version, which triggered each animation in response to individual clicks." why="In regular reviews, my mentors pushed me to think about how a student moves through the experiment, and Dr. Sasikumar suggested a state-driven design. A fixed sequence keeps a student on the right procedure." />
+
+<Decision n={2} total={3} decision="Unlock wire connections one at a time, in the order a real circuit is built." alternative="Let students connect wires in any order." why="Students can’t skip a step, so they learn the actual procedure and always get instant, correct visual feedback." />
+
+<Decision n={3} total={3} decision="Support screens down to tablet size, and ask users on smaller devices to switch to a laptop or desktop." alternative="Squeeze the experiment onto phones." why="Connecting circuit wires needs precision that a phone screen can’t give, and a broken experience teaches nothing." />
+
+In the rebuilt version, the circuit's four wire connections unlock in sequence; each sample tube tilts and pours into the beaker; the bulb glows only for the acids; and the experiment tracks which samples have been tested, unlocking the quiz once all four are done. Students can reset the beaker and test again without reloading.
+
+## Validation
+
+Every iteration went through regular reviews with Dr. Sasikumar and our faculty mentors, which is where the state-driven redesign came from.
+
+## Outcome
+
+The experiment is hosted on C-DAC's Vidyakash portal and has been used by about 5,000 students a month. It belongs to a national virtual lab initiative that, across all its labs, has reached nearly 400,000 students and 28,000 teachers in 8,000 schools; those are the initiative's figures, not this experiment's.
+
+## What I learned
+
+Design around what the user knows and needs. My first version worked, technically, but it was built around clicks, not around a Class 9 student trying to understand conductivity. Rebuilding it taught me to step into the user's shoes before writing the code.
+
+## Artifacts
+
+[Source code on GitHub](https://github.com/JayThadeshwar/Cdac-Exp) and a [live demo](https://conduction-of-electricity-through-acids-and-bases.netlify.app/).

@@ -1,0 +1,95 @@
+---
+title: Cutting a daily cache to the instruments that are still live
+code: W1
+summary: >-
+  Every morning, our reference data run loaded every instrument an exchange had ever listed into memory. I redesigned the identifier lookup so it loads only live instruments: 35.3M rows became 1.6M, and parsing time fell by up to 63%.
+contextLabel: AlphaGrep · 2024–25
+context: AlphaGrep Securities
+period: Dec 2024 – Apr 2025
+role: Proposed the design; built the backfill, the new lookup and the cutover
+team: Reference data team
+stack: [Python, PostgreSQL, SQLAlchemy]
+metrics:
+  - { value: "35.3M → 1.6M", label: rows loaded into the cache (largest feed), status: measured }
+  - { value: "12.0s → 4.2s", label: cache query time, status: measured }
+  - { value: "up to 63%", label: faster reference data parsing, status: measured }
+beforeAfter:
+  { label: Rows loaded into the daily cache, before: 35.3, after: 1.6, unit: M rows, status: measured }
+featured: true
+order: 1
+disclosure: true
+teamProgramme: false
+draft: false
+---
+
+## Context
+
+Every instrument the firm can trade, from a stock to a single option strike, gets a permanent number. Trading and research systems depend on it, so it has one rule above all: it must never change.
+
+Each morning, the reference data run for an exchange starts by loading that exchange's name-to-number pairs into memory, then looks up every instrument it parses and hands out fresh numbers for new listings. Simple enough, until you look at what "that exchange's pairs" actually meant.
+
+The query that built the cache asked for every instrument whose name started with the exchange's prefix. That is every instrument the exchange had *ever* listed, including options that expired years ago. On our largest combined US feed it returned 35.3 million rows when about 1.6 million were still relevant. The biggest exchanges took minutes to parse (CME close to ten), much of it in this one step.
+
+The execution plan told the rest of the story. The prefix match ran against a long text name column, and because it matched so many rows, PostgreSQL ignored the index on that column and fell back to a single-threaded sequential scan. The problem wasn't the size of the table. It was the shape of the question we were asking it.
+
+## My role
+
+I proposed the redesign in December 2024 and talked it through with the reference data team; a teammate then filed it as a tracked piece of work, and it came to me. I built the new table, the historical backfill, the rewritten lookup every exchange parser uses, and the cutover, and I ran the benchmarks and watched the release.
+
+## Constraints
+
+- **Numbers can never change**, or downstream systems quietly break.
+- **History is deep.** Existing instruments had no expiry recorded, so I had to recover it from years of daily files across 38 exchange and vendor feeds.
+- **Live services read the table** throughout the day, so I couldn't swap tables out from under them.
+- **Parsers run concurrently**, so the existing handling for insert races had to keep working.
+
+## Decisions
+
+<Decision n={1} total={3} decision="Give the table explicit exchange and expiry columns, with a composite index on the two, and filter the cache on them." alternative="Keep finding an exchange’s instruments by prefix matching on the long text name." why="Two small, explicit columns let the query ask for exactly what the run needs: this exchange’s live instruments, not everything it has ever listed." />
+
+<Decision n={2} total={3} decision="Keep instruments with no expiry, or an expiry no more than two weeks before the trade date, using one fixed two-week buffer for every exchange." alternative="A configurable lookback of several months, set per exchange, as originally planned." why="A single short buffer kept the cache small and the logic simple, and it also absorbs small shifts in expiry dates. That let me write expiry once, at insert time, instead of building update-on-change logic." />
+
+<Decision n={3} total={3} decision="Build a new table alongside the original and point the code at it." alternative="Rename the new table into place under the live services." why="Pointing code at a new table was the lower-risk cutover. The original stayed untouched, so live readers were never caught mid-swap." />
+
+The backfill read every historical daily file, one exchange at a time because of the volume, and loaded the recovered expiry dates through a staging table. Sources whose names carry a vendor prefix, such as Refinitiv, needed their names corrected first or they would never have matched.
+
+In the new lookup, every parser passes an instrument's expiry date when it asks for a number, so new rows arrive complete and no further backfills are needed. `INSERT ... RETURNING` removed a second query per new instrument, and bound parameters replaced SQL built by pasting strings. The change touched the shared lookup, the parser base class and 14 exchange parsers.
+
+<Figure n={1} caption="How the daily run builds its identifier cache, before and after the redesign." />
+
+## Validation
+
+I ran `EXPLAIN ANALYZE` on the old and new queries. On the largest feed the query went from 12.0 seconds to 4.2 seconds and from 35.3 million rows to 1.6 million, and the plan moved from a single-threaded sequential scan to a parallel scan with two workers.<SidenoteRef n="1" />
+
+<Sidenote n="1">The new plan is still a sequential scan, so the composite index isn't what made it fast. The credit goes to the far more selective query and the parallel workers it unlocked.</Sidenote>
+
+Insert cost I argued from the index and constraint structure rather than measured. Before deploying, I regenerated reference data for several setups and confirmed that no identifier had changed. It went live on 14 April 2025; I watched a full day of production runs and closed the work two days later with no issues observed.
+
+## Outcome
+
+<BeforeAfter label="Rows loaded into the daily cache" before={35.3} after={1.6} unit="M rows" status="measured" />
+
+Reference data parsing time, measured on files of similar size with write time excluded:
+
+| Exchange | Before | After | Faster |
+|---|---|---|---|
+| Combined US feed | 5m 30s | 2m 00s | ~63% |
+| CME | 9m 57s | 5m 25s | ~45.5% |
+| CBOE | 3m 05s | 2m 30s | ~18.9% |
+| Eurex | 3m 00s | 2m 35s | ~13.8% |
+| ICE | 1m 37s | 1m 30s | ~7% |
+| NSE | 1m 10s | 1m 05s | ~7% |
+| OPRA | 5m 00s | 4m 40s | ~6.6% |
+| Brazil | 5m 55s | 5m 35s | ~5.6% |
+
+The biggest gains landed where the design aimed: exchanges with deep option chains and many expired contracts.
+
+The design is still in use. Our newer reference data codebase reads the same table with the same two-week filter, and later work has built further optimisations on top of it.
+
+## What I learned
+
+I went in thinking about a slow query and came out thinking about data modelling. The fix was storing the two facts the run actually needed, so the database could answer the right question. I now treat data representation and access patterns as one problem.
+
+## Artifacts
+
+Proprietary; no code available. The diagram above is a generic redrawing of the design.

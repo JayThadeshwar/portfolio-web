@@ -1,0 +1,75 @@
+---
+title: A settlement price framework that colleagues could extend without me
+code: W2
+summary: >-
+  Profit and loss needs each exchange's official end-of-day prices, and every exchange publishes them differently. I built a small shared framework with a thin reader per exchange, added 19 exchanges myself, and three colleagues then added nine more without touching the shared code.
+contextLabel: AlphaGrep · 2024–26
+context: AlphaGrep Securities
+period: May 2024 – present
+role: Built the framework and 19 exchange integrations; wrote the guide for adding more
+team: Data engineering team; three colleagues extended the framework
+stack: [Python, Prefect, ClickHouse, Refinitiv DataScope Plus, Slack alerts]
+metrics:
+  - { value: "19", label: exchanges I integrated }
+  - { value: "+9", label: exchanges added by three colleagues }
+  - { value: "96%", label: of today's shared core is still my original code, status: measured }
+featured: true
+order: 2
+disclosure: true
+teamProgramme: false
+draft: false
+---
+
+## Context
+
+At the end of each trading day, an exchange publishes an official **settlement price** for every instrument. Profit and loss, margin and broker reconciliation are all calculated from it. For an option that expires that day, the price that matters is its intrinsic value: what it's worth if exercised right now.
+
+The firm keeps these prices in a central database that another team owns, and the profit-and-loss and operations processes read from it. Before July 2024, only a few exchanges reached that database. My team already downloaded and parsed each exchange's end-of-day files to build reference data, so a quarterly team goal set out to pipe those prices across too.
+
+The catch is that no two exchanges publish alike: files in their own formats, crypto APIs, vendor pricing, the firm's own reference data. All of it had to land in one table, in one shape, every day.
+
+## My role
+
+The idea of loading these prices came from the team's goal, and the first request came from the developer who owned the older loader for India's two main exchanges. A senior engineer asked that we reuse our existing file parsing. I built the framework, the founding release (live on 9 July 2024), and most of the coverage since: 19 exchanges across India, the US, Canada, Australia, Hong Kong, mainland China and crypto. I also wrote the guide that let colleagues add the rest.
+
+When the team later moved these flows into a newer codebase, a teammate designed that migration. My part there was porting the four India flows, with a new shared extractor, and adding two more crypto exchanges, Bybit and Gate.io.
+
+## Constraints
+
+- **Each exchange closes in its own time zone**, so each runs on its own schedule: 21:00 in India, 23:00 in New York, 07:00 in Hong Kong, 00:30 UTC for Deribit.
+- **Source files arrive late, empty or partial**, and a bad file can look exactly like a good one.
+- **The database isn't ours.** The pipeline had to write cleanly into another team's table and never guess at a price.
+
+## Decisions
+
+<Decision n={1} total={3} decision="One generic scheduled workflow for every exchange, plus a small reader class per exchange that only knows how to fetch its own source and return rows." alternative="A separate loader script for each exchange, as the older setup had." why="Holiday handling, storage, retries and alerts live in one place. Adding an exchange means writing one small class that follows a naming convention, with no edits to shared code. That is what let other people extend it safely." />
+
+<Decision n={2} total={3} decision="Match every price to an instrument through the day’s reference data, and leave out anything that doesn’t match." alternative="Best-effort matching that guesses at unmatched symbols." why="A missing price is visible and gets chased. A wrong price written with confidence flows straight into profit and loss. Leaving it out is the honest failure." />
+
+<Decision n={3} total={3} decision="Compare each day’s source file with the previous trading day’s, and fail and retry if the line count drops by more than 40%." alternative="Load whatever file arrives, as long as it parses." why="In October 2024 an exchange published an empty derivatives file and some settlement prices went missing. A partial file parses perfectly well, so only a comparison against yesterday can catch it." />
+
+Every row has the same shape: trade date, exchange, the firm's symbol, price and timestamp. The table keeps only the newest row per key, so re-runs, backfills and repairs simply replace old values. That made history cheap: most new exchanges were backfilled to 1 January 2024. Retries are sized to each source; India's end-of-day files can be very late, so they retry every 30 minutes for up to ten hours.
+
+<Figure n={1} caption="One shared workflow, many thin exchange readers, one row shape into the settlement price database." />
+
+## Validation
+
+Every exchange went live the same way: sample days into a test table, the requester verified them, then deploy, watch a run, and backfill. That routine paid off before the framework had even launched. While building the first flow, I found that the old setup had been loading one Indian exchange's prices from a close-price file rather than its settlement file. I switched sources and re-inserted all of 2024 into a test table so the requester could verify a full year before go-live.
+
+The other big test came in mid-2025, when the profit-and-loss side reported that prices for mainland Chinese equities didn't match the fund administrator's. The source had switched to dividend-adjusted prices. I stopped the flows, moved them to unadjusted prices and repaired April to July 2025, cross-checking against the administrator's figures.
+
+## Outcome
+
+- I created 13 of the 22 per-exchange flows, covering **19 exchanges**, most backfilled to 1 January 2024.
+- **Three colleagues added nine more exchanges** on the shared workflow without changing it, and a fourth reused its insert step for CME.
+- 96% of today's shared core is still my original code, and helpers I wrote for it, such as the retry decorator, are now used by other pipelines, including the crypto publishers.
+
+The second point is the one I'm proudest of: the framework kept growing without me in the room.
+
+## What I learned
+
+The real test of a design is what other people can build on it without asking you. A small, stable core with thin plug-ins scaled across people as well as exchanges. And in data pipelines, correctness depends as much on validation (partial files, adjusted prices, independent cross-checks) as on the code that moves the data.
+
+## Artifacts
+
+Proprietary; no code available. The diagram above is a generic redrawing of the design.

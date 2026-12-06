@@ -1,0 +1,41 @@
+---
+title: Post template
+description: Authoring example showing every element a post can use. Drafts never ship to production.
+date: 2026-12-06
+stream: data-engineering
+tags: [template]
+draft: true
+---
+
+This draft is a template, not an article. Copy this file, set `draft: false`, and replace the text. It renders only in `npm run dev`.
+
+## Paragraphs and notes
+
+Body text is set in Newsreader at a comfortable measure. A margin note<SidenoteRef n="1" /> sits beside the text on wide screens and below the paragraph on phones.
+
+<Sidenote n="1">Notes take a number that matches their marker.</Sidenote>
+
+## Code
+
+Fenced code blocks are highlighted with colours from the design tokens:
+
+```python
+def active_only(rows, trade_date, buffer_days=14):
+    cutoff = trade_date - timedelta(days=buffer_days)
+    return [r for r in rows if r.expiry is None or r.expiry >= cutoff]
+```
+
+Inline code like `EXPLAIN ANALYZE` uses the mono face.
+
+## Tables
+
+| Column | Meaning |
+|---|---|
+| Before | Value before the change |
+| After | Value after the change |
+
+## Callouts and figures
+
+<Callout kind="lesson" title="Lesson">One short takeaway per section at most.</Callout>
+
+<Figure n={1} caption="Diagrams use the figure frame; without a source it shows a placeholder." />

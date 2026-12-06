@@ -7,10 +7,10 @@ const { kind = 'note', title } = Astro.props;
 const label = title ?? (kind === 'lesson' ? 'Lesson' : 'Note');
 ---
 
-<aside class:list={['callout', `callout--${kind}`]} aria-label={label}>
+<div class:list={['callout', `callout--${kind}`]} role="note" aria-label={label}>
   <p class="label">{label}</p>
   <div class="callout-body"><slot /></div>
-</aside>
+</div>
 
 <style>
   .callout {

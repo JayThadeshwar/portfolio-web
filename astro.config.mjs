@@ -17,7 +17,7 @@ const font = (file, weight, style = 'normal') => ({
 
 export default defineConfig({
   site: 'https://jay-thadeshwar.tech',
-  trailingSlash: 'ignore',
+  trailingSlash: 'always',
   integrations: [
     mdx(),
     sitemap({

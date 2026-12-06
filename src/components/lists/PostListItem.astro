@@ -1,5 +1,5 @@
 ---
-import { formatMonth, readingTime, streamLabels, type Post } from '@/lib/content';
+import { formatMonth, postHref, readingTime, streamLabels, type Post } from '@/lib/content';
 
 export interface Props {
   post: Post;
@@ -16,7 +16,7 @@ const minutes = readingTime(post.body);
     <span class="stream">{streamLabels[post.data.stream]}</span>
   </p>
   <div class="main">
-    <Heading class="title"><a href={`/writing/${post.id}`}>{post.data.title}</a></Heading>
+    <Heading class="title"><a href={postHref(post)}>{post.data.title}</a></Heading>
     <p class="desc">{post.data.description}</p>
   </div>
   <p class="time label figures">{minutes} min</p>

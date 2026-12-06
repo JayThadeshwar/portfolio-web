@@ -1,5 +1,5 @@
 ---
-/** Copies `value` to the clipboard. Hidden until JS is available; announces the result politely. */
+/** Copies `value` to the clipboard. Shown only with JS (pre-paint .js class); announces the result politely. */
 export interface Props {
   value: string;
   label?: string;
@@ -8,7 +8,7 @@ const { value, label = 'Copy' } = Astro.props;
 ---
 
 <span class="copy" data-copy>
-  <button class="copy-button" type="button" data-copy-value={value} hidden>
+  <button class="copy-button" type="button" data-copy-value={value}>
     <span data-copy-label>{label}</span>
     <span class="visually-hidden"> {value}</span>
   </button>
@@ -24,7 +24,6 @@ const { value, label = 'Copy' } = Astro.props;
     const original = label.textContent ?? 'Copy';
     let timer: number | undefined;
 
-    button.hidden = false;
     button.addEventListener('click', async () => {
       const text = button.dataset.copyValue ?? '';
       try {
@@ -63,8 +62,12 @@ const { value, label = 'Copy' } = Astro.props;
       border-color var(--dur-quick) var(--ease-standard);
   }
 
-  .copy-button[hidden] {
+  .copy-button {
     display: none;
+  }
+
+  :global(.js) .copy-button {
+    display: inline-block;
   }
 
   .copy-button:hover {

@@ -5,6 +5,7 @@ import Metric from '@/components/case-study/Metric.astro';
 import TableOfContents from '@/components/case-study/TableOfContents.astro';
 import DisclosureNote from '@/components/case-study/DisclosureNote.astro';
 import { caseStudyHref, type CaseStudy } from '@/lib/content';
+import { site } from '@/data/site';
 import type { MarkdownHeading } from 'astro';
 
 export interface Props {
@@ -16,19 +17,20 @@ export interface Props {
 
 const { entry, headings, prev, next } = Astro.props;
 const { data } = entry;
-const section = entry.collection === 'work' ? { href: '/work', label: 'Work' } : { href: '/projects', label: 'Projects' };
+const section = entry.collection === 'work' ? { href: '/work/', label: 'Work' } : { href: '/projects/', label: 'Projects' };
 
 const article = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: data.title,
   description: data.summary,
-  author: { '@type': 'Person', name: 'Jay Thadeshwar', url: 'https://jay-thadeshwar.tech' },
-  mainEntityOfPage: new URL(caseStudyHref(entry), Astro.site).toString(),
+  author: { '@type': 'Person', name: site.name, url: site.url },
+  image: new URL('/og/default.png', Astro.site).toString(),
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).toString(),
 };
 ---
 
-<BaseLayout title={data.title} description={data.summary} type="article" jsonLd={[article]}>
+<BaseLayout title={data.seoTitle ?? data.title} description={data.summary} type="article" jsonLd={[article]}>
   <article class="container case-study">
     <header class="cs-header">
       <nav aria-label="Breadcrumb" class="crumbs">
@@ -137,7 +139,7 @@ const article = {
 
   .metrics {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: var(--space-3);
     margin-top: var(--space-6);
     max-width: 60rem;
@@ -147,24 +149,12 @@ const article = {
     display: grid;
   }
 
-  /* Editorial body: text column plus a margin column for the TOC and sidenotes. */
+  .metrics :global(.value) {
+    font-size: clamp(1.5rem, 1.3rem + 0.87vw, 2rem);
+  }
+
   .editorial-body {
-    --margin-col: 15rem;
-    --margin-gap: 3rem;
     margin-top: var(--space-8);
-  }
-
-  @media (min-width: 70em) {
-    .editorial-body {
-      max-width: calc(var(--measure) + var(--margin-col) + var(--margin-gap));
-      padding-right: calc(var(--margin-col) + var(--margin-gap));
-    }
-  }
-
-  .editorial-body::after {
-    content: '';
-    display: block;
-    clear: both;
   }
 
   .links {

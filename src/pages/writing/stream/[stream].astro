@@ -1,9 +1,12 @@
 ---
 import WritingIndex from '@/components/lists/WritingIndex.astro';
-import { streams, type Stream } from '@/content.config';
+import type { Stream } from '@/content.config';
+import { getPosts } from '@/lib/content';
 
-export function getStaticPaths() {
-  return streams.map((stream) => ({ params: { stream } }));
+/** Only topics with at least one published post get a page. */
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return [...new Set(posts.map((p) => p.data.stream))].map((stream) => ({ params: { stream } }));
 }
 
 const stream = Astro.params.stream as Stream;

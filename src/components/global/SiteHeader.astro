@@ -2,8 +2,9 @@
 import { nav, site } from '@/data/site';
 import ThemeToggle from './ThemeToggle.astro';
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+const trim = (p: string) => p.replace(/\/$/, '') || '/';
+const path = trim(Astro.url.pathname);
+const isCurrent = (href: string) => path === trim(href) || path.startsWith(`${trim(href)}/`);
 ---
 
 <header class="site-header no-print" data-site-header>
@@ -26,7 +27,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 
     <div class="actions">
       <ThemeToggle />
-      <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" data-menu-open hidden>
+      <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" data-menu-open>
         Menu
       </button>
     </div>
@@ -62,9 +63,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
 
   // Mobile menu: a native modal dialog gives focus trapping and Esc to close.
-  if (dialog && openBtn && typeof dialog.showModal === 'function') {
-    openBtn.hidden = false;
-    header?.classList.add('has-menu');
+  if (dialog && openBtn && typeof dialog.showModal !== 'function') {
+    // Very old browsers without <dialog>: fall back to the inline nav.
+    document.documentElement.classList.add('no-dialog');
+  } else if (dialog && openBtn) {
     openBtn.addEventListener('click', () => {
       dialog.showModal();
       openBtn.setAttribute('aria-expanded', 'true');
@@ -206,7 +208,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     color: var(--color-ink);
   }
 
-  .menu-button[hidden] {
+  /* The menu button exists only with JS (the .js class is set before first paint, so nothing shifts). */
+  .menu-button {
     display: none;
   }
 
@@ -221,16 +224,17 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       width: 100%;
     }
 
-    .has-menu .nav {
+    :global(.js:not(.no-dialog)) .nav {
       display: none;
+    }
+
+    :global(.js:not(.no-dialog)) .menu-button {
+      display: inline-flex;
+      align-items: center;
     }
   }
 
   @media (min-width: 37.5em) {
-    .menu-button {
-      display: none;
-    }
-
     .nav {
       margin-left: auto;
     }

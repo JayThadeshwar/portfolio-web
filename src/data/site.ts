@@ -14,8 +14,6 @@ export const site = {
   email: 'jaythadeshwar007@gmail.com',
   /** Set to a path in /public (e.g. "/jay-thadeshwar-resume.pdf") once the website resume PDF exists. */
   resumePdf: null as string | null,
-  /** Set to an image import path once the portrait is supplied; null shows the monogram placeholder. */
-  hasPortrait: false,
 } as const;
 
 export const socials = [
@@ -25,20 +23,12 @@ export const socials = [
 ] as const;
 
 export const nav = [
-  { label: 'Work', href: '/work' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Writing', href: '/writing' },
-  { label: 'About', href: '/about' },
-  { label: 'Resume', href: '/resume' },
+  { label: 'Work', href: '/work/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Writing', href: '/writing/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Resume', href: '/resume/' },
 ] as const;
-
-export interface HeroPhrase {
-  /** Text before the annotated phrase. */
-  before?: string;
-  /** Annotated phrase (gets the superscript marker). */
-  phrase: string;
-  note: string;
-}
 
 export const hero = {
   label: 'Data Engineer · Software · AI/ML',

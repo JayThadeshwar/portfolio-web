@@ -16,6 +16,7 @@ export async function GET(context: APIContext) {
       link: `/writing/${post.id}/`,
       categories: [post.data.stream, ...post.data.tags],
     })),
-    customData: '<language>en</language>',
+    xmlns: { atom: 'http://www.w3.org/2005/Atom' },
+    customData: `<language>en</language><atom:link href="${new URL('rss.xml', context.site ?? site.url).href}" rel="self" type="application/rss+xml"/>`,
   });
 }

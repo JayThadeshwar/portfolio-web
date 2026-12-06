@@ -30,7 +30,7 @@ const description = stream
 >
   <Fragment slot="rail">
     <div class="rail-extra">
-      <StreamFilter current={stream} counts={counts} />
+      {all.length > 0 && <StreamFilter current={stream} counts={counts} />}
       <a class="arrow-link rss" href="/rss.xml">RSS feed <span aria-hidden="true">↗</span></a>
     </div>
   </Fragment>
@@ -53,7 +53,7 @@ const description = stream
             : 'The first posts are being written. Subscribe to the RSS feed to hear when they land.'}
         </p>
         {stream && (
-          <a class="arrow-link" href="/writing">
+          <a class="arrow-link" href="/writing/">
             All writing <span aria-hidden="true">→</span>
           </a>
         )}

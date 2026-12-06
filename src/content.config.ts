@@ -35,6 +35,8 @@ const link = z.object({
 const caseStudy = ({ image }: SchemaContext) =>
   z.object({
     title: z.string().min(1),
+    /** Shorter title for <title> and social cards (keep under ~50 characters). Falls back to `title`. */
+    seoTitle: z.string().max(55).optional(),
     /** Index code shown on cards: W1, W2 … for work, P1, P2 … for projects. */
     code: z.string().regex(/^[WP]\d+$/),
     /** One or two sentences: the problem and the result. */

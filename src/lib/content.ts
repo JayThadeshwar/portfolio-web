@@ -25,7 +25,9 @@ export async function getPosts(): Promise<Post[]> {
 }
 
 export const caseStudyHref = (entry: CaseStudy) =>
-  entry.collection === 'work' ? `/work/${entry.id}` : `/projects/${entry.id}`;
+  entry.collection === 'work' ? `/work/${entry.id}/` : `/projects/${entry.id}/`;
+
+export const postHref = (post: Post) => `/writing/${post.id}/`;
 
 export const streamLabels: Record<Stream, string> = {
   'data-engineering': 'Data engineering',
@@ -46,7 +48,7 @@ export function readingTime(body: string | undefined): number {
 }
 
 export const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export const formatMonth = (date: Date) =>
-  date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }).toUpperCase();
+  date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase();

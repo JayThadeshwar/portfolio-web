@@ -1,8 +1,9 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import TableOfContents from '@/components/case-study/TableOfContents.astro';
-import { formatDate, readingTime, streamLabels, type Post } from '@/lib/content';
+import { formatDate, postHref, readingTime, streamLabels, type Post } from '@/lib/content';
 import type { MarkdownHeading } from 'astro';
+import { site } from '@/data/site';
 
 export interface Props {
   post: Post;
@@ -21,8 +22,9 @@ const article = {
   description: data.description,
   datePublished: data.date.toISOString(),
   ...(data.updated && { dateModified: data.updated.toISOString() }),
-  author: { '@type': 'Person', name: 'Jay Thadeshwar', url: 'https://jay-thadeshwar.tech' },
-  mainEntityOfPage: new URL(`/writing/${post.id}`, Astro.site).toString(),
+  author: { '@type': 'Person', name: site.name, url: site.url },
+  image: new URL('/og/default.png', Astro.site).toString(),
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).toString(),
 };
 ---
 
@@ -38,10 +40,10 @@ const article = {
   <article class="container post">
     <header class="post-header">
       <nav aria-label="Breadcrumb">
-        <a class="arrow-link back" href="/writing"><span aria-hidden="true">←</span> Writing</a>
+        <a class="arrow-link back" href="/writing/"><span aria-hidden="true">←</span> Writing</a>
       </nav>
       <p class="label kicker figures">
-        <a href={`/writing/stream/${data.stream}`}>{streamLabels[data.stream]}</a> · {minutes} min read
+        <a href={`/writing/stream/${data.stream}/`}>{streamLabels[data.stream]}</a> · {minutes} min read
         {data.draft && <span class="draft"> · Draft</span>}
       </p>
       <h1 class="title">{data.title}</h1>
@@ -69,7 +71,7 @@ const article = {
     <footer class="post-footer no-print">
       {
         next && (
-          <a class="next" href={`/writing/${next.id}`}>
+          <a class="next" href={postHref(next)}>
             <span class="label">Next post</span>
             <span class="next-title">{next.data.title}</span>
           </a>
@@ -124,22 +126,7 @@ const article = {
   }
 
   .editorial-body {
-    --margin-col: 15rem;
-    --margin-gap: 3rem;
     margin-top: var(--space-7);
-  }
-
-  @media (min-width: 70em) {
-    .editorial-body {
-      max-width: calc(var(--measure) + var(--margin-col) + var(--margin-gap));
-      padding-right: calc(var(--margin-col) + var(--margin-gap));
-    }
-  }
-
-  .editorial-body::after {
-    content: '';
-    display: block;
-    clear: both;
   }
 
   .post-footer {

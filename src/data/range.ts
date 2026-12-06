@@ -17,7 +17,7 @@ export const rangeItems: RangeItem[] = [
     title: 'CRM System',
     description: 'Empowering field agents through smart tracking and reporting tools',
     years: '2019–20',
-    href: '/projects/ivcrm',
+    href: '/projects/ivcrm/',
   },
   {
     domain: 'Customer support',
@@ -43,14 +43,14 @@ export const rangeItems: RangeItem[] = [
     title: 'Vernacular Learning Tool',
     description: 'Helping students from regional language backgrounds navigate the digital world',
     years: '2021–22',
-    href: '/projects/mesa',
+    href: '/projects/mesa/',
   },
   {
     domain: 'Science education',
     title: 'Virtual Chemistry Lab',
     description: 'Making science accessible for students without physical lab access',
     years: '2021',
-    href: '/projects/cdac-virtual-lab',
+    href: '/projects/cdac-virtual-lab/',
   },
   {
     domain: 'AI / ML',
@@ -58,6 +58,6 @@ export const rangeItems: RangeItem[] = [
     description:
       'An image captioning model, a chess engine, an NLP tool to identify difficult words, and price prediction models',
     years: '2021–23',
-    href: '/projects',
+    href: '/projects/',
   },
 ];

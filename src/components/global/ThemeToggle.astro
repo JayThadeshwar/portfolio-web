@@ -1,8 +1,8 @@
 ---
-/** Two-state theme switch: dark (default) and light. Hidden until JS is available. */
+/** Two-state theme switch: dark (default) and light. Shown only with JS (via the pre-paint .js class). */
 ---
 
-<button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle hidden>
+<button class="theme-toggle" type="button" aria-pressed="false" data-theme-toggle>
   <span class="visually-hidden">Light theme</span>
   <svg class="icon icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
     <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
@@ -45,7 +45,6 @@
   }
 
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
-    btn.hidden = false;
     btn.addEventListener('click', () => {
       const isLight = document.documentElement.getAttribute('data-theme') !== 'light';
       apply(isLight);
@@ -58,17 +57,20 @@
 
 <style>
   .theme-toggle {
+    display: none;
+  }
+
+  :global(.js) .theme-toggle {
     display: inline-grid;
+  }
+
+  .theme-toggle {
     place-items: center;
     width: 44px;
     height: 44px;
     border-radius: var(--radius-full);
     color: var(--color-ink-2);
     transition: color var(--dur-quick) var(--ease-standard);
-  }
-
-  .theme-toggle[hidden] {
-    display: none;
   }
 
   .theme-toggle:hover {

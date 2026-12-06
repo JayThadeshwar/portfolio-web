@@ -2,7 +2,7 @@
 import { streams, type Stream } from '@/content.config';
 import { streamLabels } from '@/lib/content';
 
-/** Topic filter as links (works without JavaScript): /writing and /writing/stream/<name>. */
+/** Topic filter as links (works without JavaScript): /writing/ and /writing/stream/<name>/. Topics without posts are hidden. */
 export interface Props {
   current?: Stream;
   counts: Record<Stream, number>;
@@ -13,12 +13,12 @@ const { current, counts } = Astro.props;
 <nav class="filter" aria-label="Filter by topic">
   <ul role="list">
     <li>
-      <a href="/writing" aria-current={!current ? 'page' : undefined}>All</a>
+      <a href="/writing/" aria-current={!current ? 'page' : undefined}>All</a>
     </li>
     {
-      streams.map((s) => (
+      streams.filter((s) => counts[s] > 0).map((s) => (
         <li>
-          <a href={`/writing/stream/${s}`} aria-current={current === s ? 'page' : undefined}>
+          <a href={`/writing/stream/${s}/`} aria-current={current === s ? 'page' : undefined}>
             {streamLabels[s]} <span class="count figures">{counts[s]}</span>
           </a>
         </li>
@@ -65,7 +65,4 @@ const { current, counts } = Astro.props;
     color: var(--color-on-ink);
   }
 
-  .count {
-    opacity: 0.7;
-  }
 </style>

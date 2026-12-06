@@ -11,16 +11,14 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
 {
   items.length > 1 && (
     <nav class="toc no-print" aria-labelledby="toc-title">
-      <details open>
-        <summary id="toc-title" class="label">On this page</summary>
-        <ol role="list">
+      <h2 id="toc-title" class="label">On this page</h2>
+      <ol role="list">
           {items.map((h) => (
             <li>
               <a href={`#${h.slug}`}>{h.text}</a>
             </li>
           ))}
-        </ol>
-      </details>
+      </ol>
     </nav>
   )
 }
@@ -33,10 +31,8 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
     font-family: var(--font-ui);
   }
 
-  summary {
-    cursor: pointer;
-    min-height: 24px;
-    list-style-position: outside;
+  h2.label {
+    font-weight: 500;
   }
 
   ol {
@@ -65,15 +61,6 @@ const items = Astro.props.headings.filter((h) => h.depth === 2);
       margin: 0 calc(-1 * (var(--margin-col) + var(--margin-gap))) var(--space-7) 0;
       padding: 0;
       border: 0;
-    }
-
-    summary {
-      list-style: none;
-      pointer-events: none;
-    }
-
-    summary::-webkit-details-marker {
-      display: none;
     }
   }
 </style>

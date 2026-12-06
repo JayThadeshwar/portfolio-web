@@ -6,6 +6,7 @@ import Figure from './Figure.astro';
 import Metric from './Metric.astro';
 import Sidenote from './Sidenote.astro';
 import SidenoteRef from './SidenoteRef.astro';
+import Table from './Table.astro';
 
 export const mdxComponents = {
   BeforeAfter,
@@ -15,4 +16,5 @@ export const mdxComponents = {
   Metric,
   Sidenote,
   SidenoteRef,
+  table: Table,
 };

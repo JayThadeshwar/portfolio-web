@@ -297,8 +297,6 @@ a:hover {
 }
 
 .prose table {
-  display: block;
-  overflow-x: auto;
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-ui);
@@ -328,6 +326,26 @@ a:hover {
 .prose td:last-child,
 .prose th:last-child {
   padding-right: 0;
+}
+
+/* ---------- Editorial body: text column plus a margin column for the TOC and sidenotes ---------- */
+
+.editorial-body {
+  --margin-col: 15rem;
+  --margin-gap: 3rem;
+}
+
+@media (min-width: 70em) {
+  .editorial-body {
+    max-width: calc(var(--measure) + var(--margin-col) + var(--margin-gap));
+    padding-right: calc(var(--margin-col) + var(--margin-gap));
+  }
+}
+
+.editorial-body::after {
+  content: '';
+  display: block;
+  clear: both;
 }
 
 /* ---------- Reveal on first view (only after the reveal script has run and added .reveal-ready) ---------- */

@@ -1,7 +1,7 @@
 ---
 /**
  * Margin note. Floats into the margin column on wide screens (see .editorial-body in
- * EditorialLayout); sits inline under its paragraph on smaller screens.
+ * global.css); sits inline under its paragraph on smaller screens.
  */
 export interface Props {
   n: string | number;
@@ -9,10 +9,10 @@ export interface Props {
 const { n } = Astro.props;
 ---
 
-<aside class="sidenote" id={`sn-${n}`} aria-label={`Note ${n}`}>
+<div class="sidenote" id={`sn-${n}`} role="note" aria-label={`Note ${n}`}>
   <a class="sn-n figures" href={`#snref-${n}`} aria-label={`Back to note ${n} in the text`}>{n}</a>
   <span class="sn-text"><slot /></span>
-</aside>
+</div>
 
 <style>
   .sidenote {

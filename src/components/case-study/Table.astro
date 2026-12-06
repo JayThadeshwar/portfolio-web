@@ -1,0 +1,14 @@
+---
+/** Wraps Markdown tables so they scroll inside their own box while keeping native table semantics. */
+---
+
+<div class="table-wrap" role="region" aria-label="Table" tabindex="0">
+  <table><slot /></table>
+</div>
+
+<style>
+  .table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+</style>

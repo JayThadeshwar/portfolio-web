@@ -3,6 +3,12 @@ import Portrait from '@/components/ui/Portrait.astro';
 import TimelineTape from './TimelineTape.astro';
 import { hero, site } from '@/data/site';
 
+export interface Props {
+  /** Show the writing link only once posts exist. */
+  hasPosts?: boolean;
+}
+
+const { hasPosts = false } = Astro.props;
 const noteId = (n: number) => `hero-note-${n}`;
 ---
 
@@ -42,8 +48,8 @@ const noteId = (n: number) => `hero-note-${n}`;
         }
       </h1>
 
-      <aside class="notes rise" style="--i: 2" aria-label="Notes">
-        <ol role="list">
+      <div class="notes rise" style="--i: 2">
+        <ol role="list" aria-label="Notes">
           {
             hero.notes.map((note) => (
               <li id={noteId(note.n)} data-note={note.n} tabindex="-1">
@@ -56,11 +62,17 @@ const noteId = (n: number) => `hero-note-${n}`;
             ))
           }
         </ol>
-      </aside>
+      </div>
 
       <p class="cta rise" style="--i: 3">
-        <a class="arrow-link" href="/work">Selected work <span aria-hidden="true">→</span></a>
-        <a class="arrow-link" href="/writing">Read the writing <span aria-hidden="true">→</span></a>
+        <a class="arrow-link" href="/work/">Selected work <span aria-hidden="true">→</span></a>
+        {
+          hasPosts && (
+            <a class="arrow-link" href="/writing/">
+              Read the writing <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
       </p>
     </div>
   </div>
@@ -198,12 +210,12 @@ const noteId = (n: number) => `hero-note-${n}`;
     font-size: var(--text-sm);
     line-height: 1.5;
     color: var(--color-ink-2);
-    transition: opacity var(--dur-base) var(--ease-standard);
+    transition: color var(--dur-base) var(--ease-standard);
     border-radius: var(--radius-1);
   }
 
   .has-active-note .notes li:not(.is-active) {
-    opacity: 0.6;
+    color: var(--color-ink-3);
   }
 
   .notes li.is-active {

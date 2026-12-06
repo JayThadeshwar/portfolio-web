@@ -60,7 +60,7 @@ export const earlier: EarlierRole[] = [
     years: '2021',
     description:
       'Lead developer in a team of three on a virtual science experiment for Class 9 students, guided by C-DAC Mumbai’s Executive Director.',
-    href: '/projects/cdac-virtual-lab',
+    href: '/projects/cdac-virtual-lab/',
   },
   {
     org: 'Psyber Technologies',
@@ -77,7 +77,7 @@ export const earlier: EarlierRole[] = [
     years: '2019–20',
     description:
       'Designed the database and wrote the entire Java and Spring Boot backend of a CRM for field sales teams, integrated with our Flutter app.',
-    href: '/projects/ivcrm',
+    href: '/projects/ivcrm/',
   },
   {
     org: 'IV Consultancy Services',

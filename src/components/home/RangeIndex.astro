@@ -6,21 +6,21 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
 <div class="range" data-reveal>
-  <table>
+  <table role="table">
     <caption class="visually-hidden">Work by domain</caption>
-    <thead>
-      <tr>
-        <th scope="col">Domain</th>
-        <th scope="col">Work</th>
-        <th scope="col" class="year-col">Year</th>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">Domain</th>
+        <th scope="col" role="columnheader">Work</th>
+        <th scope="col" role="columnheader" class="year-col">Year</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody role="rowgroup">
       {
         rangeItems.map((item) => (
-          <tr class:list={{ 'has-link': !!item.href }}>
-            <td class="domain label">{item.domain}</td>
-            <td class="work">
+          <tr role="row">
+            <td role="cell" class="domain label">{item.domain}</td>
+            <td role="cell" class="work">
               {item.href ? (
                 <a
                   class="title"
@@ -37,7 +37,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
               )}
               <span class="desc">{item.description}</span>
             </td>
-            <td class="year label figures">{item.years}</td>
+            <td role="cell" class="year label figures">{item.years}</td>
           </tr>
         ))
       }

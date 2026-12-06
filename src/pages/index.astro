@@ -44,7 +44,7 @@ const website = {
 ---
 
 <BaseLayout type="profile" jsonLd={[person, website]}>
-  <AnnotatedHero />
+  <AnnotatedHero hasPosts={posts.length > 0} />
 
   <section class="container section" aria-labelledby="range-title">
     <SectionHeader number="01" label="Range" id="range-title" />
@@ -57,7 +57,7 @@ const website = {
   {
     featured.length > 0 && (
       <section class="container section" aria-labelledby="work-title">
-        <SectionHeader number="02" label="Selected work" id="work-title" link={{ href: '/work', label: 'All work' }} />
+        <SectionHeader number="02" label="Selected work" id="work-title" link={{ href: '/work/', label: 'All work' }} />
         <div data-reveal>
           {featured.map((entry) => (
             <FeaturedCaseCard entry={entry} />
@@ -70,7 +70,7 @@ const website = {
   {
     posts.length >= 2 && (
       <section class="container section" aria-labelledby="writing-title">
-        <SectionHeader number="03" label="Writing" id="writing-title" link={{ href: '/writing', label: 'All writing' }} />
+        <SectionHeader number="03" label="Writing" id="writing-title" link={{ href: '/writing/', label: 'All writing' }} />
         <div data-reveal>
           {posts.map((post) => (
             <PostListItem post={post} />
@@ -84,7 +84,7 @@ const website = {
     <SectionHeader number={posts.length >= 2 ? '04' : '03'} label="About" id="about-title" />
     <div class="about" data-reveal>
       <p>{story[0]}</p>
-      <a class="arrow-link" href="/about">More about me <span aria-hidden="true">→</span></a>
+      <a class="arrow-link" href="/about/">More about me <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </BaseLayout>

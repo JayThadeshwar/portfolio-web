@@ -24,7 +24,14 @@ const yearOf = (date: string) => date.slice(0, 4);
   <h2 class="visually-hidden">Timeline</h2>
   <div class="board">
     <div class="track" aria-hidden="true">
-      {ticks.map((y) => <span class="tick" style={`--x: ${pos(y)}`} />)}
+      {
+        ticks.map((y) => (
+          <>
+            <span class="tick" style={`--x: ${pos(y)}`} />
+            <span class="tick-year figures" style={`--x: ${pos(y)}`}>{y}</span>
+          </>
+        ))
+      }
     </div>
     <ol class="milestones" role="list">
       {
@@ -174,15 +181,18 @@ const yearOf = (date: string) => date.slice(0, 4);
   }
 
   /*
-   * Wide screens: a horizontal tape with two lanes. Study labels sit above the line,
-   * work labels below it; each dot sits on the line at its month.
+   * Wide screens: a horizontal tape with two lanes. Study labels sit above the line;
+   * a year ruler runs just under it, and work labels sit below the ruler.
+   * Each dot sits on the line at its month.
    */
   @media (min-width: 68.75em) {
     .board {
-      --label-h: 3.6rem;
+      --above: 2.5rem;
+      --ruler: 2rem;
+      --below: calc(var(--ruler) + 1.5rem);
       position: relative;
-      height: calc(2 * var(--label-h) + 2px);
-      margin-inline: var(--space-2);
+      height: calc(var(--above) + 2px + var(--below));
+      margin-inline: var(--space-4);
     }
 
     .track {
@@ -190,7 +200,7 @@ const yearOf = (date: string) => date.slice(0, 4);
       position: absolute;
       left: 0;
       right: 0;
-      top: var(--label-h);
+      top: var(--above);
       height: 2px;
       border-radius: 2px;
       background: linear-gradient(90deg, var(--color-rule), var(--color-rule-strong));
@@ -204,6 +214,17 @@ const yearOf = (date: string) => date.slice(0, 4);
       height: 8px;
       border-radius: 1px;
       background: var(--color-rule-strong);
+    }
+
+    .tick-year {
+      position: absolute;
+      left: var(--x);
+      top: 0.6rem;
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      line-height: 1.2;
+      color: var(--color-ink-3);
     }
 
     .milestones {
@@ -231,11 +252,10 @@ const yearOf = (date: string) => date.slice(0, 4);
       box-shadow: 0 0 0 4px var(--color-bg);
     }
 
-    /* Study: label above the line, year nearest the line. */
+    /* Study: label above the line. */
     .lane-study {
-      bottom: calc(var(--label-h) + 2px);
-      flex-direction: column-reverse;
-      padding-bottom: var(--space-4);
+      bottom: calc(var(--below) + 2px);
+      padding-bottom: var(--space-3);
     }
 
     .lane-study::before {
@@ -243,10 +263,10 @@ const yearOf = (date: string) => date.slice(0, 4);
       bottom: -6.5px;
     }
 
-    /* Work: label below the line. */
+    /* Work: label below the year ruler. */
     .lane-work {
-      top: calc(var(--label-h) + 2px);
-      padding-top: var(--space-4);
+      top: calc(var(--above) + 2px);
+      padding-top: var(--ruler);
     }
 
     .lane-work::before {
@@ -265,10 +285,6 @@ const yearOf = (date: string) => date.slice(0, 4);
       right: -5px;
     }
 
-    .year {
-      font-size: var(--text-label);
-    }
-
     .name {
       font-size: var(--text-sm);
       transition: color var(--dur-quick) var(--ease-standard);
@@ -278,7 +294,8 @@ const yearOf = (date: string) => date.slice(0, 4);
       color: var(--color-accent);
     }
 
-    /* Lane tags, details stay in the accessibility tree; lanes and the caption show them visually. */
+    /* Years, lane tags and details stay in the accessibility tree; the ruler, lanes and caption show them visually. */
+    .year,
     .lane,
     .detail {
       position: absolute;
